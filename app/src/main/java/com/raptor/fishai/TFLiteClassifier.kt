@@ -22,6 +22,18 @@ class TFLiteClassifier(private val context: Context) {
         private set
 
     private var interpreter: InterpreterApi? = null
+    private var regressionInterpreter: InterpreterApi? = null
+
+    var lastRegressionScore: Float? = null
+        private set
+
+    /**
+     * Get the last regression score rescaled to 0.0 - 10.0 range.
+     * Range -0.1 to 1.0 is mapped to 0.0 to 10.0.
+     */
+    val lastRegressionScoreRescaled: Float?
+        get() = lastRegressionScore?.let { ((it + 0.1f) / 1.1f).coerceIn(0f, 1f) * 10f }
+
     var initializationError: String? = null
         private set
     var lastInferenceError: String? = null
@@ -29,21 +41,26 @@ class TFLiteClassifier(private val context: Context) {
 
     init {
         try {
-            loadModel("fishClassificationModel.tflite")
+            loadModels("fishClassificationModel.tflite", "fishFreshnessModel.tflite")
         } catch (e: Exception) {
             initializationError = e.message ?: e.javaClass.simpleName
             interpreter = null
+            regressionInterpreter = null
         }
     }
 
-    private fun loadModel(modelName: String) {
+    private fun loadModels(classificationName: String, regressionName: String) {
         // Ensure Play Services runtime is ready before creating an interpreter from system runtime.
         Tasks.await(TfLite.initialize(context))
-        val modelBuffer = loadModelFile(modelName)
         val options = InterpreterApi.Options().setRuntime(
             InterpreterApi.Options.TfLiteRuntime.FROM_SYSTEM_ONLY
         )
-        interpreter = InterpreterApi.create(modelBuffer, options)
+
+        val classBuffer = loadModelFile(classificationName)
+        interpreter = InterpreterApi.create(classBuffer, options)
+
+        val regBuffer = loadModelFile(regressionName)
+        regressionInterpreter = InterpreterApi.create(regBuffer, options)
     }
 
     private fun loadModelFile(modelName: String): ByteBuffer {
@@ -138,16 +155,44 @@ class TFLiteClassifier(private val context: Context) {
     }
 
     /**
-     * Load source bitmap from URI.
+     * Load source bitmap from URI and handle EXIF rotation.
      */
     private fun loadImage(uri: Uri): Bitmap? {
         return try {
-            val inputStream = context.contentResolver.openInputStream(uri)
-            val bitmap = BitmapFactory.decodeStream(inputStream)
-            inputStream?.close()
-            bitmap
+            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+            val bytes = inputStream.readBytes()
+            inputStream.close()
+
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+
+            // Handle EXIF rotation using android.media.ExifInterface
+            @Suppress("DEPRECATION")
+            val exifInterface = try {
+                android.media.ExifInterface(bytes.inputStream())
+            } catch (e: Exception) {
+                null
+            }
+
+            val orientation = exifInterface?.getAttributeInt(
+                android.media.ExifInterface.TAG_ORIENTATION,
+                android.media.ExifInterface.ORIENTATION_NORMAL
+            ) ?: android.media.ExifInterface.ORIENTATION_NORMAL
+
+            val rotationDegrees = when (orientation) {
+                android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
+
+            if (rotationDegrees != 0) {
+                val matrix = android.graphics.Matrix().apply { postRotate(rotationDegrees.toFloat()) }
+                Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            } else {
+                bitmap
+            }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e("TFLiteClassifier", "Failed to load image from URI", e)
             null
         }
     }
@@ -206,6 +251,49 @@ class TFLiteClassifier(private val context: Context) {
     }
 
     /**
+     * Run regression model to get freshness/fish-ness score.
+     */
+    private fun runRegression(inputBuffer: ByteBuffer): Float? {
+        val model = regressionInterpreter ?: return null
+        val outputTensor = model.getOutputTensor(0)
+        val outputShape = outputTensor.shape()
+        val outputType = outputTensor.dataType()
+
+        return try {
+            val score = when (outputType) {
+                DataType.FLOAT32 -> {
+                    val output = Array(1) { FloatArray(1) }
+                    model.run(inputBuffer, output)
+                    output[0][0]
+                }
+                DataType.UINT8 -> {
+                    val output = Array(1) { ByteArray(1) }
+                    model.run(inputBuffer, output)
+                    val raw = output[0][0].toInt() and 0xFF
+                    val quant = outputTensor.quantizationParams()
+                    if (quant.scale > 0f) (raw - quant.zeroPoint) * quant.scale else raw / 255f
+                }
+                DataType.INT8 -> {
+                    val output = Array(1) { ByteArray(1) }
+                    model.run(inputBuffer, output)
+                    val raw = output[0][0].toInt()
+                    val quant = outputTensor.quantizationParams()
+                    if (quant.scale > 0f) (raw - quant.zeroPoint) * quant.scale else raw / 127f
+                }
+                else -> {
+                    lastInferenceError = "Unsupported regression output type: $outputType"
+                    null
+                }
+            }
+            score?.coerceIn(-1f, 1f)
+        } catch (e: Exception) {
+            lastInferenceError = e.message ?: e.javaClass.simpleName
+            Log.e("TFLiteClassifier", "Regression run failed: ${e.message}", e)
+            null
+        }
+    }
+
+    /**
      * Get top prediction from output and return class number
      */
     private fun getTopPrediction(outputArray: FloatArray): Pair<Int, Float>? {
@@ -227,11 +315,53 @@ class TFLiteClassifier(private val context: Context) {
     }
 
     /**
-     * Complete pipeline: load image, preprocess, and classify
+     * Complete pipeline: load image, check with regression model, and classify if it's a fish.
      */
     fun classifyImageFromUri(uri: Uri): Pair<Int, Float>? {
         lastInferenceError = null
+        lastRegressionScore = null
         val modelInterpreter = interpreter ?: return null
+        val regInterpreter = regressionInterpreter ?: return null
+
+        val bitmap = loadImage(uri) ?: return null
+        val startTime = System.nanoTime()
+
+        // --- 1. REGRESSION STEP (Fish detection filter) ---
+        val regInputTensor = regInterpreter.getInputTensor(0)
+        val regShape = regInputTensor.shape()
+        val regH = if (regShape.size > 1 && regShape[1] > 0) regShape[1] else 300
+        val regW = if (regShape.size > 2 && regShape[2] > 0) regShape[2] else 300
+        val regIsNchw = regShape.size > 1 && regShape[1] == 3
+
+        val regBuffer = try {
+            preprocessImage(
+                bitmap = bitmap,
+                inputHeight = regH,
+                inputWidth = regW,
+                inputChannels = 3,
+                inputType = regInputTensor.dataType(),
+                inputScale = regInputTensor.quantizationParams().scale,
+                inputZeroPoint = regInputTensor.quantizationParams().zeroPoint,
+                isNchw = regIsNchw
+            )
+        } catch (e: Exception) {
+            lastInferenceError = "Regression preprocess failed: ${e.message}"
+            return null
+        }
+
+        val regScore = runRegression(regBuffer)
+        lastRegressionScore = regScore
+
+        if (regScore == null) return null
+
+        // Threshold of -0.1 to decide if it's a fish
+        if (regScore <= -0.1f) {
+            lastInferenceError = "Not a fish (Score: $regScore)"
+            lastInferenceTimeMs = (System.nanoTime() - startTime) / 1_000_000L
+            return null
+        }
+
+        // --- 2. CLASSIFICATION STEP ---
         val inputTensor = modelInterpreter.getInputTensor(0)
         val inputShape = inputTensor.shape()
 
@@ -244,11 +374,11 @@ class TFLiteClassifier(private val context: Context) {
         val isNchw = inputShape[1] == 3 || inputShape[1] == -1 && inputShape[3] != 3
         val isNhwc = inputShape[3] == 3 || inputShape[3] == -1 && inputShape[1] != 3
 
-        // Extract height and width safely, defaulting to 224 if dynamic (-1)
+        // Extract height and width safely, defaulting to 300 if dynamic (-1)
         val hIndex = if (isNchw) 2 else 1
         val wIndex = if (isNchw) 3 else 2
-        val inputHeight = if (inputShape[hIndex] > 0) inputShape[hIndex] else 224
-        val inputWidth = if (inputShape[wIndex] > 0) inputShape[wIndex] else 224
+        val inputHeight = if (inputShape[hIndex] > 0) inputShape[hIndex] else 300
+        val inputWidth = if (inputShape[wIndex] > 0) inputShape[wIndex] else 300
         val inputChannels = 3
 
         val inputQuantization = inputTensor.quantizationParams()
@@ -264,7 +394,6 @@ class TFLiteClassifier(private val context: Context) {
             }
         }
 
-        val bitmap = loadImage(uri) ?: return null
         val inputBuffer = try {
             preprocessImage(
                 bitmap = bitmap,
@@ -282,7 +411,6 @@ class TFLiteClassifier(private val context: Context) {
             return null
         }
 
-        val startTime = System.nanoTime()
         val output = runInference(inputBuffer) ?: return null
         lastInferenceTimeMs = (System.nanoTime() - startTime) / 1_000_000L
 
@@ -291,5 +419,6 @@ class TFLiteClassifier(private val context: Context) {
 
     fun close() {
         interpreter?.close()
+        regressionInterpreter?.close()
     }
 }

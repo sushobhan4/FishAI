@@ -609,7 +609,7 @@ class EditCatchActivity : AppCompatActivity() {
 
     private fun isNoFishSpecies(commonName: String?): Boolean {
         val normalized = commonName?.trim()?.lowercase(Locale.ROOT).orEmpty()
-        return normalized == "no fish" || normalized == "nofish" || normalized == "no_fish" || normalized == "no-fish"
+        return normalized == "no fish" || normalized == "nofish" || normalized == "no_fish" || normalized == "no-fish" || normalized == "not a fish"
     }
 
     private fun bindWeightLengthState() {

@@ -190,7 +190,7 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                     statusText.text = regressor?.interpretScore(initialScore).orEmpty()
                 } else {
                     val rescaled = ((initialScore + 0.1f) / 1.1f).coerceIn(0f, 1f)
-                    scoreText.text = getString(R.string.freshness_score_value_format, rescaled)
+                    scoreText.text = getString(R.string.freshness_score_value_format, rescaled * 10f)
                     statusText.text = getString(
                         R.string.freshness_score_status_format,
                         regressor?.interpretScore(initialScore).orEmpty()
@@ -198,7 +198,9 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                     scoreGradient.visibility = View.VISIBLE
                     scoreIndicator.visibility = View.VISIBLE
                     updateIndicatorPosition(rescaled)
-                    buttonUseScore.visibility = View.VISIBLE
+                    if (!isQuickEstimateMode) {
+                        buttonUseScore.visibility = View.VISIBLE
+                    }
                 }
             } else {
                 statusText.text = getString(R.string.select_image_first)
@@ -392,7 +394,7 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                 } else {
                     // Rescale -0.1 to 1.0 as 0.0 to 1.0
                     val rescaled = ((score + 0.1f) / 1.1f).coerceIn(0f, 1f)
-                    scoreText.text = getString(R.string.freshness_score_value_format, rescaled)
+                    scoreText.text = getString(R.string.freshness_score_value_format, rescaled * 10f)
                     statusText.text = getString(
                         R.string.freshness_score_status_format,
                         regressor?.interpretScore(score).orEmpty()
@@ -401,13 +403,9 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                     scoreIndicator.visibility = View.VISIBLE
                     updateIndicatorPosition(rescaled)
                     
-                    if (isQuickEstimateMode) {
-                        buttonUseScore.text = "DONE"
-                        buttonUseScore.setOnClickListener {
-                            resetToCaptureState()
-                        }
+                    if (!isQuickEstimateMode) {
+                        buttonUseScore.visibility = View.VISIBLE
                     }
-                    buttonUseScore.visibility = View.VISIBLE
                 }
             }
         }.start()

@@ -457,7 +457,7 @@ class AnalyzeActivity : AppCompatActivity() {
         analyzeControls.visibility = if (isReadyToAnalyze || isAnalyzing || isAnalyzed) View.VISIBLE else View.GONE
         fishDetailSection.visibility = if (isAnalyzed) View.VISIBLE else View.GONE
 
-        resultText.visibility = if (isAnalyzing) View.VISIBLE else View.GONE
+        resultText.visibility = if (isAnalyzing || isAnalyzed || (isReadyToAnalyze && resultText.text.isNotEmpty())) View.VISIBLE else View.GONE
 
         // Show top retry only when NOT analyzed (e.g. before clicking Analyze)
         buttonRetry.visibility = if (isReadyToAnalyze || isAnalyzing) View.VISIBLE else View.GONE
@@ -557,13 +557,34 @@ class AnalyzeActivity : AppCompatActivity() {
             val fish = result?.let { resolvePredictedFish(it.first) }
             runOnUiThread {
                 if (result == null) {
-                    resultText.visibility = View.GONE
-                    updateUi(UiState.READY_TO_ANALYZE)
                     val reason = modelClassifier.lastInferenceError
-                    showToast(
-                        if (reason.isNullOrBlank()) getString(R.string.inference_failed)
-                        else "Inference failed: $reason"
-                    )
+                    val isNotFish = reason?.contains("Not a fish", ignoreCase = true) == true
+                    
+                    if (isNotFish) {
+                        currentPredictedCommonName = "Not a fish"
+                        currentPredictedFish = null
+                        currentConfidencePercent = 0f
+                        bindFishDetail(
+                            commonName = currentPredictedCommonName,
+                            scientificName = getString(R.string.previous_catch_value_unknown),
+                            confidencePercent = 0f,
+                            facts = getString(R.string.previous_catch_value_unknown)
+                        )
+                        resultText.text = buildString {
+                            append(getString(R.string.analysis_in_progress))
+                            append(" ")
+                            append(modelClassifier.lastInferenceTimeMs)
+                            append(" ms")
+                        }
+                        updateUi(UiState.ANALYZED)
+                    } else {
+                        resultText.text = "Inference failed"
+                        updateUi(UiState.READY_TO_ANALYZE)
+                        showToast(
+                            if (reason.isNullOrBlank()) getString(R.string.inference_failed)
+                            else "Inference failed: $reason"
+                        )
+                    }
                     return@runOnUiThread
                 }
 
@@ -799,7 +820,7 @@ class AnalyzeActivity : AppCompatActivity() {
 
     private fun isNoFishSpecies(commonName: String?): Boolean {
         val normalized = commonName?.trim()?.lowercase(Locale.ROOT).orEmpty()
-        return normalized == "no fish" || normalized == "nofish" || normalized == "no_fish" || normalized == "no-fish"
+        return normalized == "no fish" || normalized == "nofish" || normalized == "no_fish" || normalized == "no-fish" || normalized == "not a fish"
     }
 
     private fun updateSpeciesActionButtons(commonName: String?) {
@@ -821,10 +842,7 @@ class AnalyzeActivity : AppCompatActivity() {
             geolocationSection.visibility = View.GONE
             captureTimeSection.visibility = View.GONE
             buttonEditCorrect.visibility = View.GONE
-            // Use basic approach to update button text if custom child isn't found
-            (buttonConfirmSpecies as? androidx.cardview.widget.CardView)?.let { card ->
-                (card.getChildAt(0) as? TextView)?.text = "DONE"
-            }
+            buttonConfirmSpecies.visibility = View.GONE
             return
         }
 

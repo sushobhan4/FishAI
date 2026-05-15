@@ -36,8 +36,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="2dp"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="5dp"
         app:cardBackgroundColor="@color/card_default_background">
 
         <LinearLayout
@@ -47,12 +47,13 @@
             android:padding="12dp">
 
             <!-- Fish Image -->
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/image_verified_fish"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:background="@drawable/bg_square_gray_rounded"
-                android:scaleType="centerCrop" />
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/RoundedImageView" />
 
             <!-- Info -->
             <LinearLayout
@@ -70,8 +71,8 @@
                     android:text="@string/verified_catch"
                     android:textSize="9sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_primary"
-                    android:background="@color/card_dark_background"
+                    android:textColor="@color/on_accent"
+                    android:background="@drawable/bg_square_navy_rounded"
                     android:gravity="center" />
 
                 <TextView
@@ -141,8 +142,8 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="2dp"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="5dp"
         app:cardBackgroundColor="@color/card_secondary_background">
 
         <LinearLayout
@@ -188,15 +189,15 @@
                         android:textColor="@color/text_secondary" />
                 </LinearLayout>
 
-                <ImageView
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/image_detail_freshness"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
                     android:layout_gravity="top|end"
                     android:background="@drawable/bg_square_gray_rounded"
                     android:contentDescription="@null"
-                    android:clipToOutline="true"
-                    android:scaleType="centerCrop" />
+                    android:scaleType="centerCrop"
+                    app:shapeAppearanceOverlay="@style/RoundedImageView" />
             </FrameLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -255,8 +256,8 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="2dp"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="5dp"
         app:cardBackgroundColor="@color/card_dark_background">
 
         <LinearLayout
@@ -317,8 +318,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         app:cardBackgroundColor="@color/card_default_background"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="2dp">
+        app:cardCornerRadius="22dp"
+        app:cardElevation="5dp">
 
         <LinearLayout
             android:layout_width="match_parent"

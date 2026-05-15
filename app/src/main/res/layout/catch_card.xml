@@ -6,9 +6,10 @@
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
     app:cardBackgroundColor="@color/card_default_background"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="4dp"
-    app:strokeWidth="0dp">
+    app:cardCornerRadius="22dp"
+    app:cardElevation="5dp"
+    app:strokeColor="@color/card_stroke"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -20,12 +21,13 @@
             android:layout_width="match_parent"
             android:layout_height="220dp">
 
-            <ImageView
+            <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/image_fish"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@color/beige_on_dark" />
+                android:src="@color/beige_on_dark"
+                app:shapeAppearanceOverlay="@style/RoundedImageView" />
         </FrameLayout>
 
         <!-- Middle Section: Information -->
@@ -40,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:background="@color/card_dark_background"
+                android:background="@drawable/bg_square_navy_rounded"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="8dp"
@@ -52,14 +54,14 @@
                     android:layout_width="10dp"
                     android:layout_height="10dp"
                     android:src="@android:drawable/checkbox_on_background"
-                    app:tint="@color/text_primary" />
+                    app:tint="@color/on_accent" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:text="VERIFIED"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </LinearLayout>

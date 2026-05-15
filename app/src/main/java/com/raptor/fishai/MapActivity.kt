@@ -16,10 +16,14 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.location.Geocoder
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ListView
@@ -42,10 +46,13 @@ import org.mapsforge.map.layer.download.tilesource.OpenStreetMapMapnik
 import org.mapsforge.map.layer.overlay.Marker
 import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.core.graphics.Style
+import org.json.JSONArray
 import org.json.JSONObject
+import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
-import kotlin.random.Random
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class MapActivity : AppCompatActivity() {
 
@@ -70,6 +77,10 @@ class MapActivity : AppCompatActivity() {
     private val suggestionItems = mutableListOf<PlaceSuggestion>()
     private val suggestionLabels = mutableListOf<String>()
     private val db by lazy { FishAiDatabase.getInstance(applicationContext) }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val searchExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val mapDataExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val routeExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
     private var tileCache: TileCache? = null
     private var tileDownloadLayer: TileDownloadLayer? = null
@@ -85,6 +96,9 @@ class MapActivity : AppCompatActivity() {
     private var isRouteRequestInFlight: Boolean = false
     private var lastRouteRequestTimeMs: Long = 0L
     private var lastRoutedOrigin: LatLong? = null
+    private var pendingSuggestionRunnable: Runnable? = null
+    private var latestSearchRequestId: Int = 0
+    private var isMapScreenDestroyed: Boolean = false
     private lateinit var exitNavigationButton: MaterialButton
     private val arrivalThresholdMeters = 20f
     private val locationUpdateListener = object : LocationListener {
@@ -95,13 +109,16 @@ class MapActivity : AppCompatActivity() {
         }
     }
     private val mapPinSizePx: Int by lazy {
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 32f, resources.displayMetrics).toInt()
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 28f, resources.displayMetrics).toInt()
     }
     private val catchPinSizePx: Int by lazy {
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 64f, resources.displayMetrics).toInt()
     }
     private val destinationPinSizePx: Int by lazy {
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 64f, resources.displayMetrics).toInt()
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 52f, resources.displayMetrics).toInt()
+    }
+    private val destinationPinVerticalOffsetPx: Int by lazy {
+        bottomPinAnchorOffset(destinationPinSizePx)
     }
     private val routeStrokeWidthPx: Float by lazy {
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, resources.displayMetrics)
@@ -144,6 +161,7 @@ class MapActivity : AppCompatActivity() {
         bindBottomNavigation()
         bindLocateMeButton()
         bindMapSearch()
+        bindMapZoomControls()
         placeNavigationDestinationMarkerIfNeeded()
         bindExitNavigationButton()
 
@@ -155,16 +173,21 @@ class MapActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        isMapScreenDestroyed = true
+        pendingSuggestionRunnable?.let(mainHandler::removeCallbacks)
         stopRealtimeLocationUpdates()
         tileDownloadLayer?.onDestroy()
         tileCache?.destroy()
+        searchExecutor.shutdownNow()
+        mapDataExecutor.shutdownNow()
+        routeExecutor.shutdownNow()
         mapView.destroyAll()
         AndroidGraphicFactory.clearResourceMemoryCache()
         super.onDestroy()
     }
 
     private fun setupMapView() {
-        mapView.setBuiltInZoomControls(true)
+        mapView.setBuiltInZoomControls(false)
         mapView.isClickable = true
         mapView.mapScaleBar.isVisible = true
 
@@ -237,6 +260,21 @@ class MapActivity : AppCompatActivity() {
         }
     }
 
+    private fun bindMapZoomControls() {
+        findViewById<View>(R.id.button_zoom_in)?.setOnClickListener {
+            zoomMapBy(1)
+        }
+        findViewById<View>(R.id.button_zoom_out)?.setOnClickListener {
+            zoomMapBy(-1)
+        }
+    }
+
+    private fun zoomMapBy(delta: Int) {
+        val currentPosition = mapView.model.mapViewPosition.mapPosition
+        val nextZoom = (currentPosition.zoomLevel.toInt() + delta).coerceIn(3, 20).toByte()
+        mapView.model.mapViewPosition.mapPosition = MapPosition(currentPosition.latLong, nextZoom)
+    }
+
     private fun resolveNavigationDestinationFromIntent() {
         val latitude = intent.getDoubleExtra(EXTRA_NAVIGATE_TO_LATITUDE, Double.NaN)
         val longitude = intent.getDoubleExtra(EXTRA_NAVIGATE_TO_LONGITUDE, Double.NaN)
@@ -292,7 +330,7 @@ class MapActivity : AppCompatActivity() {
                 targetSizePx = destinationPinSizePx
             ),
             0,
-            -destinationPinSizePx
+            destinationPinVerticalOffsetPx
         )
         mapView.layerManager.layers.add(destinationMarker)
     }
@@ -300,7 +338,7 @@ class MapActivity : AppCompatActivity() {
     private fun bindMapSearch() {
         suggestionsAdapter = ArrayAdapter(
             this,
-            android.R.layout.simple_list_item_1,
+            R.layout.item_map_suggestion,
             suggestionLabels
         )
         suggestionsList.adapter = suggestionsAdapter
@@ -313,10 +351,12 @@ class MapActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 val query = s?.toString().orEmpty().trim()
                 if (query.length < 2) {
+                    latestSearchRequestId++
+                    pendingSuggestionRunnable?.let(mainHandler::removeCallbacks)
                     clearSuggestions()
                     return
                 }
-                fetchPlaceSuggestions(query, centerOnFirst = false)
+                schedulePlaceSuggestions(query)
             }
         })
 
@@ -326,21 +366,55 @@ class MapActivity : AppCompatActivity() {
             mapSearchInput.setSelection(suggestion.label.length)
             moveMapTo(suggestion.latitude, suggestion.longitude, 15.toByte())
             clearSuggestions()
+            hideKeyboard()
+        }
+
+        mapSearchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                submitMapSearch()
+                true
+            } else {
+                false
+            }
         }
 
         mapSearchButton.setOnClickListener {
-            val query = mapSearchInput.text?.toString().orEmpty().trim()
-            if (query.isBlank()) {
-                return@setOnClickListener
-            }
-            fetchPlaceSuggestions(query, centerOnFirst = true)
+            submitMapSearch()
         }
     }
 
+    private fun schedulePlaceSuggestions(query: String) {
+        pendingSuggestionRunnable?.let(mainHandler::removeCallbacks)
+        val request = Runnable {
+            fetchPlaceSuggestions(query, centerOnFirst = false)
+        }
+        pendingSuggestionRunnable = request
+        mainHandler.postDelayed(request, 350L)
+    }
+
+    private fun submitMapSearch() {
+        val query = mapSearchInput.text?.toString().orEmpty().trim()
+        if (query.isBlank()) return
+
+        pendingSuggestionRunnable?.let(mainHandler::removeCallbacks)
+        hideKeyboard()
+        fetchPlaceSuggestions(query, centerOnFirst = true)
+    }
+
     private fun fetchPlaceSuggestions(query: String, centerOnFirst: Boolean) {
-        Thread {
+        val requestId = ++latestSearchRequestId
+        mapSearchButton.isEnabled = false
+
+        searchExecutor.execute {
             val results = searchLocationSuggestions(query)
             runOnUiThread {
+                if (isMapScreenDestroyed || requestId != latestSearchRequestId) return@runOnUiThread
+                if (!centerOnFirst && mapSearchInput.text?.toString().orEmpty().trim() != query) {
+                    mapSearchButton.isEnabled = true
+                    return@runOnUiThread
+                }
+
+                mapSearchButton.isEnabled = true
                 suggestionItems.clear()
                 suggestionItems.addAll(results)
 
@@ -355,7 +429,7 @@ class MapActivity : AppCompatActivity() {
                     moveMapTo(first.latitude, first.longitude, 15.toByte())
                 }
             }
-        }.start()
+        }
     }
 
     private fun searchLocationSuggestions(query: String): List<PlaceSuggestion> {
@@ -407,6 +481,12 @@ class MapActivity : AppCompatActivity() {
         }
     }
 
+    private fun hideKeyboard() {
+        val inputMethodManager = getSystemService(InputMethodManager::class.java) ?: return
+        inputMethodManager.hideSoftInputFromWindow(mapSearchInput.windowToken, 0)
+        mapSearchInput.clearFocus()
+    }
+
     private fun requestLocationAccessIfNeeded() {
         if (hasLocationPermission()) {
             addCurrentLocationMarkerIfAvailable(centerMap = true)
@@ -450,14 +530,17 @@ class MapActivity : AppCompatActivity() {
 
         val marker = Marker(
             latLong,
-            markerBitmapForRes(R.drawable.map_pin_user),
+            markerBitmapForRes(
+                R.drawable.map_pin_user,
+                targetSizePx = mapPinSizePx
+            ),
             0,
-            -48
+            0
         )
         userMarker = marker
         mapView.layerManager.layers.add(marker)
 
-        if (centerMap || !hasCatchMarkers) {
+        if (centerMap || (!hasCatchMarkers && !isNavigationMode)) {
             mapView.model.mapViewPosition.mapPosition = MapPosition(latLong, 14.toByte())
         }
     }
@@ -501,6 +584,7 @@ class MapActivity : AppCompatActivity() {
             // Silent by design for map UI.
         }
         hasStartedRealtimeTracking = false
+        locationManager = null
     }
 
     private fun updateNavigationPath(userLatLong: LatLong) {
@@ -520,9 +604,6 @@ class MapActivity : AppCompatActivity() {
         }
 
         maybeFetchRoadRoute(userLatLong, destination)
-        if (navigationPolyline == null) {
-            drawNavigationPolyline(listOf(userLatLong, destination))
-        }
 
         // Keep key navigation layers visible above catch markers.
         destinationMarker?.let {
@@ -558,15 +639,21 @@ class MapActivity : AppCompatActivity() {
         lastRouteRequestTimeMs = now
         lastRoutedOrigin = origin
 
-        Thread {
+        routeExecutor.execute {
             val routedPoints = fetchRoadRoute(origin, destination)
             runOnUiThread {
+                if (isMapScreenDestroyed || !isNavigationMode || destinationLatLong != destination) {
+                    isRouteRequestInFlight = false
+                    return@runOnUiThread
+                }
                 if (routedPoints.size >= 2) {
                     drawNavigationPolyline(routedPoints)
+                } else {
+                    lastRoutedOrigin = null
                 }
                 isRouteRequestInFlight = false
             }
-        }.start()
+        }
     }
 
     private fun fetchRoadRoute(origin: LatLong, destination: LatLong): List<LatLong> {
@@ -574,14 +661,26 @@ class MapActivity : AppCompatActivity() {
             val url =
                 "https://router.project-osrm.org/route/v1/driving/" +
                     "${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}" +
-                    "?overview=full&geometries=polyline"
-            val response = URL(url).readText()
+                    "?overview=full&geometries=geojson&alternatives=false&steps=false"
+            val response = (URL(url).openConnection() as HttpURLConnection).run {
+                connectTimeout = 8000
+                readTimeout = 8000
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", BuildConfig.OSM_USER_AGENT)
+                setRequestProperty("Accept", "application/json")
+
+                try {
+                    if (responseCode !in 200..299) return emptyList()
+                    inputStream.bufferedReader().use { it.readText() }
+                } finally {
+                    disconnect()
+                }
+            }
             val json = JSONObject(response)
             val routes = json.optJSONArray("routes") ?: return emptyList()
             val firstRoute = routes.optJSONObject(0) ?: return emptyList()
-            val geometry = firstRoute.optString("geometry")
-            if (geometry.isBlank()) return emptyList()
-            decodePolyline(geometry)
+            val geometry = firstRoute.optJSONObject("geometry") ?: return emptyList()
+            decodeGeoJsonLineString(geometry.optJSONArray("coordinates") ?: return emptyList())
         } catch (_: Exception) {
             emptyList()
         }
@@ -590,7 +689,7 @@ class MapActivity : AppCompatActivity() {
     private fun drawNavigationPolyline(points: List<LatLong>) {
         if (navigationPolyline == null) {
             val paint = AndroidGraphicFactory.INSTANCE.createPaint().apply {
-                setColor(Color.parseColor("#FACC15"))
+                setColor(ContextCompat.getColor(this@MapActivity, R.color.route_line))
                 setStrokeWidth(routeStrokeWidthPx)
                 setStyle(Style.STROKE)
             }
@@ -604,37 +703,17 @@ class MapActivity : AppCompatActivity() {
         }
     }
 
-    private fun decodePolyline(encoded: String): List<LatLong> {
+    private fun decodeGeoJsonLineString(coordinates: JSONArray): List<LatLong> {
         val points = mutableListOf<LatLong>()
-        var index = 0
-        var latitude = 0
-        var longitude = 0
-
-        while (index < encoded.length) {
-            var shift = 0
-            var result = 0
-            var b: Int
-            do {
-                b = encoded[index++].code - 63
-                result = result or ((b and 0x1F) shl shift)
-                shift += 5
-            } while (b >= 0x20 && index < encoded.length)
-            val deltaLat = if ((result and 1) != 0) (result shr 1).inv() else result shr 1
-            latitude += deltaLat
-
-            shift = 0
-            result = 0
-            do {
-                b = encoded[index++].code - 63
-                result = result or ((b and 0x1F) shl shift)
-                shift += 5
-            } while (b >= 0x20 && index < encoded.length)
-            val deltaLon = if ((result and 1) != 0) (result shr 1).inv() else result shr 1
-            longitude += deltaLon
-
-            points.add(LatLong(latitude / 1E5, longitude / 1E5))
+        for (index in 0 until coordinates.length()) {
+            val coordinate = coordinates.optJSONArray(index) ?: continue
+            if (coordinate.length() < 2) continue
+            val longitude = coordinate.optDouble(0, Double.NaN)
+            val latitude = coordinate.optDouble(1, Double.NaN)
+            if (!latitude.isNaN() && !longitude.isNaN()) {
+                points += LatLong(latitude, longitude)
+            }
         }
-
         return points
     }
 
@@ -643,10 +722,11 @@ class MapActivity : AppCompatActivity() {
         catchMarkers.clear()
         if (isNavigationMode) return
 
-        Thread {
+        mapDataExecutor.execute {
             val catchesWithCoordinates = db.previousCatchDao().getAllWithCoordinates()
 
             runOnUiThread {
+                if (isMapScreenDestroyed || isNavigationMode) return@runOnUiThread
                 if (catchesWithCoordinates.isEmpty()) {
                     hasCatchMarkers = false
                     return@runOnUiThread
@@ -665,10 +745,10 @@ class MapActivity : AppCompatActivity() {
                         markerBitmapForRes(
                             R.drawable.map_pin,
                             targetSizePx = catchPinSizePx,
-                            tintColor = randomCatchTint(usedHues)
+                            tintColor = catchTintForId(catchEntry.catchId, usedHues)
                         ),
                         0,
-                        -catchPinSizePx
+                        bottomPinAnchorOffset(catchPinSizePx)
                     )
                     mapView.layerManager.layers.add(marker)
                     catchMarkers += marker
@@ -683,7 +763,7 @@ class MapActivity : AppCompatActivity() {
                 val zoom = if (positions.size == 1) 12.toByte() else 9.toByte()
                 mapView.model.mapViewPosition.mapPosition = MapPosition(center, zoom)
             }
-        }.start()
+        }
     }
 
     private fun markerBitmapForRes(
@@ -730,12 +810,14 @@ class MapActivity : AppCompatActivity() {
         return bitmap
     }
 
-    private fun randomCatchTint(usedHues: MutableSet<Int>): Int {
-        // Keep colors vibrant and avoid duplicate hues in the same render batch.
-        var hueBucket: Int
-        do {
-            hueBucket = Random.nextInt(360)
-        } while (!usedHues.add(hueBucket) && usedHues.size < 360)
+    private fun bottomPinAnchorOffset(markerSizePx: Int): Int = -(markerSizePx / 2)
+
+    private fun catchTintForId(catchId: Int, usedHues: MutableSet<Int>): Int {
+        val stableSeed = catchId.takeIf { it > 0 } ?: (usedHues.size + 1)
+        var hueBucket = (stableSeed * 47) % 360
+        while (!usedHues.add(hueBucket) && usedHues.size < 360) {
+            hueBucket = (hueBucket + 37) % 360
+        }
         val hue = hueBucket.toFloat()
         return Color.HSVToColor(floatArrayOf(hue, 0.78f, 0.95f))
     }

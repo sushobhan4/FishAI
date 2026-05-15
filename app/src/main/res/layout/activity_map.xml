@@ -15,42 +15,56 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/map_search_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
+        app:cardBackgroundColor="@color/input_background"
+        app:cardCornerRadius="26dp"
+        app:cardElevation="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        app:strokeColor="@color/card_stroke"
+        app:strokeWidth="1dp">
 
-        <EditText
-            android:id="@+id/input_map_search"
-            android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:autofillHints=""
-            android:background="@drawable/bg_rounded_top_white"
-            android:hint="@string/location_search_hint"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:paddingHorizontal="12dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_label" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/button_search_map"
-            style="@style/PrimaryActionButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:text="@string/search"
-            android:textStyle="bold" />
-    </LinearLayout>
+            <EditText
+                android:id="@+id/input_map_search"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:autofillHints=""
+                android:background="@android:color/transparent"
+                android:hint="@string/location_search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_label"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_search_map"
+                style="@style/PrimaryActionButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="84dp"
+                android:text="@string/search"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/map_suggestions_container"
@@ -59,8 +73,8 @@
         android:layout_marginTop="8dp"
         android:visibility="gone"
         app:cardBackgroundColor="@color/card_default_background"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="6dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="8dp"
         app:layout_constraintEnd_toEndOf="@id/map_search_container"
         app:layout_constraintStart_toStartOf="@id/map_search_container"
         app:layout_constraintTop_toBottomOf="@id/map_search_container"
@@ -76,6 +90,35 @@
             android:maxHeight="220dp" />
     </com.google.android.material.card.MaterialCardView>
 
+    <LinearLayout
+        android:id="@+id/map_zoom_controls"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toTopOf="@id/button_locate_me"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_zoom_in"
+            style="@style/MapRoundButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/map_zoom_in"
+            android:text="+" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_zoom_out"
+            style="@style/MapRoundButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:contentDescription="@string/map_zoom_out"
+            android:text="-" />
+    </LinearLayout>
+
     <ImageButton
         android:id="@+id/button_locate_me"
         android:layout_width="60dp"
@@ -89,7 +132,7 @@
         app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/locate_me"
-        app:tint="@color/card_dark_background" />
+        app:tint="@color/map_control_icon" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_exit_navigation"

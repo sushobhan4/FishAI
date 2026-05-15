@@ -183,6 +183,8 @@
     <string name="edit_catch_save_failed">Unable to save catch changes.</string>
     <string name="map_marker_legend">Map legend: your current location uses the user pin marker, while previous catch coordinates use the standard map pin marker.</string>
     <string name="map_locate_me">Locate me</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
     <string name="exit_navigation">EXIT NAVIGATION</string>
     <string name="map_tile_attribution">Map tiles: © OpenStreetMap contributors</string>
     <string name="map_tile_policy_notice">If map tiles still fail, update the OSM contact in app config and avoid heavy tile traffic.</string>

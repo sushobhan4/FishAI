@@ -37,7 +37,10 @@
 				android:layout_height="wrap_content"
 				android:layout_marginHorizontal="16dp"
 				android:layout_marginTop="8dp"
+				android:background="@drawable/bg_status_pill"
 				android:gravity="center"
+				android:paddingHorizontal="14dp"
+				android:paddingVertical="10dp"
 				android:textColor="@color/accent_orange"
 				android:textSize="15sp"
 				android:textStyle="bold"
@@ -81,6 +84,7 @@
 				layout="@layout/fish_detail"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="16dp"
 				android:layout_marginTop="0dp"
 				android:visibility="gone" />
 

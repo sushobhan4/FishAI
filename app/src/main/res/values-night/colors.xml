@@ -1,30 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Semantic dark theme palette -->
-    <color name="app_background">#FF0B1E2D</color>
-    <color name="app_surface">#FF112B3C</color>
-    <color name="app_sidebar">#FF0A1926</color>
+    <color name="app_background">#FF0B1110</color>
+    <color name="app_surface">#FF121D1B</color>
+    <color name="app_sidebar">#FF0E1816</color>
     <color name="text_primary">#FFFFFFFF</color>
-    <color name="text_secondary">#FF9CA3AF</color>
-    <color name="text_label">#FF7F93A8</color>
-    <color name="accent_orange">#FFFF7A00</color>
-    <color name="accent_orange_dark">#FFFF8C29</color>
+    <color name="text_secondary">#FFB0C2BE</color>
+    <color name="text_label">#FF7F958F</color>
+    <color name="accent_orange">#FFFF8A2A</color>
+    <color name="accent_orange_dark">#FFFFA24F</color>
+    <color name="accent_teal">#FF2DD4BF</color>
+    <color name="accent_blue">#FF60A5FA</color>
     <color name="on_accent">#FFFFFFFF</color>
 
     <!-- Component tokens -->
-    <color name="card_default_background">#FF112B3C</color>
-    <color name="card_secondary_background">#FF0F2433</color>
-    <color name="card_dark_background">#FF0A1926</color>
-    <color name="card_stroke">#FF2D3E50</color>
-    <color name="nav_bar_background">#FF0A1926</color>
-    <color name="nav_item_active_background">#FFFF7A00</color>
+    <color name="card_default_background">#FF121D1B</color>
+    <color name="card_secondary_background">#FF1A2926</color>
+    <color name="card_dark_background">#FF071311</color>
+    <color name="card_stroke">#FF2B3D39</color>
+    <color name="nav_bar_background">#FF0E1816</color>
+    <color name="nav_item_active_background">@color/accent_orange</color>
     <color name="nav_item_active_icon_text">#FFFFFFFF</color>
-    <color name="nav_item_inactive_icon_text">#FF7F93A8</color>
-    <color name="button_secondary_background">#00000000</color>
-    <color name="button_secondary_stroke">#FF2D3E50</color>
-    <color name="button_secondary_text">#FF9CA3AF</color>
-    <color name="overlay_translucent">#80223244</color>
-    <color name="overlay_translucent_soft">#66223244</color>
+    <color name="nav_item_inactive_icon_text">#FF9DB0AC</color>
+    <color name="button_secondary_background">#FF121D1B</color>
+    <color name="button_secondary_stroke">#FF2B3D39</color>
+    <color name="button_secondary_text">#FFE8F3F1</color>
+    <color name="input_background">#E61A2926</color>
+    <color name="map_control_background">#EE121D1B</color>
+    <color name="map_control_icon">#FFE8F3F1</color>
+    <color name="route_line">#FF38BDF8</color>
+    <color name="score_low">#FFFB7185</color>
+    <color name="score_mid">#FFFBBF24</color>
+    <color name="score_high">#FF34D399</color>
+    <color name="overlay_translucent">#CC121D1B</color>
+    <color name="overlay_translucent_soft">#99121D1B</color>
     <color name="map_pin_red">#FFDC2626</color>
 
     <!-- Backward-compatible aliases used by existing code -->

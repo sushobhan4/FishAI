@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
                 android:layout_margin="16dp"
-                android:background="@color/card_dark_background"
+                android:background="@drawable/bg_square_navy_rounded"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="6dp"
                 android:text="@string/edit_catch_reanalyze_now"
@@ -63,7 +63,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@color/card_dark_background"
+                android:background="@drawable/bg_square_navy_rounded"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="8dp"
@@ -150,7 +150,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    android:background="@color/card_secondary_background"
+                    android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
                     android:focusable="true"
                     android:orientation="horizontal">
@@ -199,7 +199,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:background="@color/card_secondary_background"
+                    android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
                     android:focusable="true"
                     android:orientation="horizontal">
@@ -247,7 +247,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    android:background="@color/card_secondary_background"
+                    android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
                     android:focusable="true"
                     android:orientation="horizontal">
@@ -311,7 +311,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:background="@color/card_secondary_background"
+                    android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
                     android:focusable="true"
                     android:orientation="horizontal">
@@ -344,14 +344,15 @@
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
-                        <ImageView
+                        <com.google.android.material.imageview.ShapeableImageView
                             android:id="@+id/image_edit_freshness"
                             android:layout_width="match_parent"
                             android:layout_height="72dp"
                             android:layout_marginTop="6dp"
                             android:contentDescription="@string/edit_catch_freshness_image"
                             android:scaleType="centerCrop"
-                            android:src="@color/beige_on_dark" />
+                            android:src="@color/beige_on_dark"
+                            app:shapeAppearanceOverlay="@style/RoundedImageView" />
 
                         <TextView
                             android:id="@+id/button_edit_reanalyze_freshness"
@@ -373,7 +374,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@color/card_secondary_background"
+                android:background="@drawable/bg_accent_panel_right_rounded"
                 android:orientation="horizontal">
 
                 <View

@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class FirstLaunchSetupActivity : AppCompatActivity() {
 
@@ -64,6 +66,14 @@ class FirstLaunchSetupActivity : AppCompatActivity() {
 
         enableEdgeToEdge()
         setContentView(R.layout.activity_first_launch_setup)
+
+        val root = findViewById<View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(0, insetsToApply.top, 0, insetsToApply.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
 
         nameInput = findViewById(R.id.setup_name_input)
         profilePreview = findViewById(R.id.setup_profile_preview)

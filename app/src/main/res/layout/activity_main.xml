@@ -12,41 +12,46 @@
         android:layout_height="match_parent"
         android:background="?android:colorBackground">
 
-        <include
-            android:id="@+id/greeting_section"
-            layout="@layout/greeting"
+        <ScrollView
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:fillViewport="true"
+            app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <include
-            android:id="@+id/recommendation_section"
-            layout="@layout/home_recommendations_section"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/greeting_section" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <include
-            android:id="@+id/location_section"
-            layout="@layout/location_button"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/recommendation_section" />
+                <include
+                    android:id="@+id/greeting_section"
+                    layout="@layout/greeting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
 
-        <include
-            android:id="@+id/home_actions_section"
-            layout="@layout/home_actions_grid"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/location_section" />
+                <include
+                    android:id="@+id/recommendation_section"
+                    layout="@layout/home_recommendations_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
+                    android:id="@+id/location_section"
+                    layout="@layout/location_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
+                    android:id="@+id/home_actions_section"
+                    layout="@layout/home_actions_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+            </LinearLayout>
+        </ScrollView>
 
         <include
             android:id="@+id/bottom_navigation"

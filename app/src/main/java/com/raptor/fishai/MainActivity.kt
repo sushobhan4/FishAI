@@ -149,8 +149,8 @@ class MainActivity : AppCompatActivity() {
         // Insets
         if (mainView != null) {
             ViewCompat.setOnApplyWindowInsetsListener(mainView) { v, insets ->
-                val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+                val insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+                v.setPadding(insetsToApply.left, insetsToApply.top, insetsToApply.right, insetsToApply.bottom)
                 insets
             }
         }
@@ -374,6 +374,18 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.card_previous_catch).setOnClickListener {
             startActivity(Intent(this, PreviousCatchActivity::class.java))
+        }
+
+        findViewById<View>(R.id.card_species_classify).setOnClickListener {
+            startActivity(Intent(this, AnalyzeActivity::class.java).apply {
+                putExtra("extra_quick_classify_mode", true)
+            })
+        }
+
+        findViewById<View>(R.id.card_freshness_estimate).setOnClickListener {
+            startActivity(Intent(this, FreshnessCaptureActivity::class.java).apply {
+                putExtra("extra_quick_estimate_mode", true)
+            })
         }
     }
 

@@ -48,8 +48,8 @@ class LocationPickerActivity : AppCompatActivity() {
 
         val root = findViewById<android.view.View>(R.id.location_picker_root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, systemBars.top, 0, systemBars.bottom)
+            val insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(0, insetsToApply.top, 0, insetsToApply.bottom)
             insets
         }
         ViewCompat.requestApplyInsets(root)

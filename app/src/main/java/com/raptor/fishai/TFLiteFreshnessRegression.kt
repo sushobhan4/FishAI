@@ -21,7 +21,7 @@ class FishQualityRegressor(private val context: Context) {
     companion object {
         private const val TAG = "FishRegressor"
         private const val MODEL_NAME = "fishFreshnessModel.tflite"
-        private const val INPUT_SIZE = 224
+        private const val INPUT_SIZE = 300
     }
 
     private var interpreter: InterpreterApi? = null
@@ -117,7 +117,6 @@ class FishQualityRegressor(private val context: Context) {
 
             when (inputType) {
                 DataType.FLOAT32 -> {
-                    // Keep consistent with classification pipeline: raw 0..255 float RGB.
                     buffer.putFloat(r)
                     buffer.putFloat(g)
                     buffer.putFloat(b)
@@ -261,7 +260,7 @@ class FishQualityRegressor(private val context: Context) {
                     if (quantOut.scale > 0f) {
                         (raw - quantOut.zeroPoint) * quantOut.scale
                     } else {
-                        raw / 255f
+                        (raw / 127.5f) - 1f
                     }
                 }
 
@@ -281,7 +280,7 @@ class FishQualityRegressor(private val context: Context) {
                 }
             }
 
-            rawScore.coerceIn(0f, 1f)
+            rawScore.coerceIn(-1f, 1f)
         } catch (e: Exception) {
             lastInferenceError = e.message ?: e.javaClass.simpleName
             Log.e(TAG, "Inference failed", e)
@@ -291,9 +290,10 @@ class FishQualityRegressor(private val context: Context) {
 
     fun interpretScore(score: Float): String {
         return when {
-            score < 0.4f -> "Low Freshness"
-            score < 0.8f -> "Medium Freshness"
-            else -> "High Freshness"
+            score < -0.1f -> "Not a Fish"
+            score < 0.3f -> "Rotten"
+            score < 0.7f -> "Mid Fresh"
+            else -> "Fresh"
         }
     }
 

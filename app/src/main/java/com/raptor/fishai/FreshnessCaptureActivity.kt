@@ -38,16 +38,21 @@ class FreshnessCaptureActivity : AppCompatActivity() {
     private lateinit var capturedImageView: ImageView
     private lateinit var buttonShutter: View
     private lateinit var buttonGallery: View
+    private lateinit var buttonRetry: MaterialButton
+    private lateinit var buttonAnalyze: MaterialButton
     private lateinit var buttonCancel: MaterialButton
     private lateinit var buttonUseScore: MaterialButton
     private lateinit var actionButtonsRow: LinearLayout
     private lateinit var scoreText: TextView
     private lateinit var statusText: TextView
+    private lateinit var scoreGradient: View
+    private lateinit var scoreIndicator: ImageView
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var imageCapture: ImageCapture? = null
     private var isStartingCamera = false
     private var isCaptureInProgress = false
+    private var isQuickEstimateMode = false
     private var pendingScore: Float? = null
     private var pendingImageUri: Uri? = null
     private var regressor: FishQualityRegressor? = null
@@ -74,6 +79,7 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                 // Some providers do not allow persistable grants; reading can still work.
             }
 
+            stopCamera()
             launchSquareCrop(uri)
         }
 
@@ -96,10 +102,12 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_freshness_capture)
 
+        isQuickEstimateMode = intent.getBooleanExtra("extra_quick_estimate_mode", false)
+
         val rootView = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, systemBars.top, 0, systemBars.bottom)
+            val insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(0, insetsToApply.top, 0, insetsToApply.bottom)
             insets
         }
         ViewCompat.requestApplyInsets(rootView)
@@ -108,11 +116,15 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         capturedImageView = findViewById(R.id.captured_image)
         buttonShutter = findViewById(R.id.button_shutter)
         buttonGallery = findViewById(R.id.button_gallery)
+        buttonRetry = findViewById(R.id.button_retry)
+        buttonAnalyze = findViewById(R.id.button_analyze)
         buttonCancel = findViewById(R.id.button_cancel_freshness)
         buttonUseScore = findViewById(R.id.button_use_freshness)
         actionButtonsRow = findViewById(R.id.layout_freshness_actions)
         scoreText = findViewById(R.id.text_freshness_score)
         statusText = findViewById(R.id.text_freshness_status)
+        scoreGradient = findViewById(R.id.view_score_gradient)
+        scoreIndicator = findViewById(R.id.image_score_indicator)
 
         regressor = FishQualityRegressor(applicationContext)
         updateActionButtonsVisibility(false)
@@ -131,9 +143,17 @@ class FreshnessCaptureActivity : AppCompatActivity() {
             }
             galleryPickerLauncher.launch(arrayOf("image/*"))
         }
+        buttonRetry.setOnClickListener { resetToCaptureState() }
+        buttonAnalyze.setOnClickListener {
+            pendingImageUri?.let { runFreshnessPrediction(it) }
+        }
         buttonCancel.setOnClickListener {
-            setResult(RESULT_CANCELED)
-            finish()
+            if (pendingImageUri != null && !isCaptureInProgress) {
+                resetToCaptureState()
+            } else {
+                setResult(RESULT_CANCELED)
+                finish()
+            }
         }
         buttonUseScore.setOnClickListener {
             val score = pendingScore ?: return@setOnClickListener
@@ -146,7 +166,44 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         }
 
         bindBottomNavigation()
+        handleInitialState()
         ensureCameraReady()
+    }
+
+    private fun handleInitialState() {
+        val initialScore = intent.getFloatExtra(EXTRA_FRESHNESS_SCORE, Float.NaN)
+        val initialImageUriString = intent.getStringExtra(EXTRA_FRESHNESS_IMAGE_URI)
+
+        if (!initialImageUriString.isNullOrBlank()) {
+            val uri = Uri.parse(initialImageUriString)
+            pendingImageUri = uri
+            capturedImageView.setImageURI(uri)
+            capturedImageView.visibility = View.VISIBLE
+            updateActionButtonsVisibility(true)
+            stopCamera()
+
+            if (!initialScore.isNaN()) {
+                pendingScore = initialScore
+                buttonAnalyze.visibility = View.GONE
+                if (initialScore < -0.1f) {
+                    scoreText.text = getString(R.string.freshness_score_placeholder)
+                    statusText.text = regressor?.interpretScore(initialScore).orEmpty()
+                } else {
+                    val rescaled = ((initialScore + 0.1f) / 1.1f).coerceIn(0f, 1f)
+                    scoreText.text = getString(R.string.freshness_score_value_format, rescaled)
+                    statusText.text = getString(
+                        R.string.freshness_score_status_format,
+                        regressor?.interpretScore(initialScore).orEmpty()
+                    )
+                    scoreGradient.visibility = View.VISIBLE
+                    scoreIndicator.visibility = View.VISIBLE
+                    updateIndicatorPosition(rescaled)
+                    buttonUseScore.visibility = View.VISIBLE
+                }
+            } else {
+                statusText.text = getString(R.string.select_image_first)
+            }
+        }
     }
 
     private fun bindBottomNavigation() {
@@ -247,7 +304,6 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         isCaptureInProgress = true
         pendingScore = null
         buttonShutter.isEnabled = false
-        buttonUseScore.isEnabled = false
         updateActionButtonsVisibility(false)
         statusText.text = getString(R.string.freshness_processing)
 
@@ -264,7 +320,17 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                         "$packageName.fileprovider",
                         outputFile
                     )
-                    runFreshnessPrediction(capturedUri)
+                    runOnUiThread {
+                        pendingImageUri = capturedUri
+                        capturedImageView.setImageURI(capturedUri)
+                        capturedImageView.visibility = View.VISIBLE
+                        isCaptureInProgress = false
+                        buttonShutter.isEnabled = true
+                        buttonAnalyze.visibility = View.VISIBLE
+                        updateActionButtonsVisibility(true)
+                        statusText.text = getString(R.string.select_image_first)
+                        stopCamera()
+                    }
                 }
 
                 override fun onError(exception: ImageCaptureException) {
@@ -288,8 +354,12 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         capturedImageView.visibility = View.VISIBLE
         isCaptureInProgress = true
         buttonShutter.isEnabled = false
-        buttonUseScore.isEnabled = false
-        updateActionButtonsVisibility(false)
+        buttonAnalyze.isEnabled = false
+        buttonRetry.isEnabled = false
+        updateActionButtonsVisibility(true)
+        scoreGradient.visibility = View.GONE
+        scoreIndicator.visibility = View.GONE
+        buttonUseScore.visibility = View.GONE
         statusText.text = getString(R.string.freshness_processing)
 
         Thread {
@@ -297,30 +367,79 @@ class FreshnessCaptureActivity : AppCompatActivity() {
             runOnUiThread {
                 isCaptureInProgress = false
                 buttonShutter.isEnabled = true
+                buttonRetry.isEnabled = true
+                buttonAnalyze.visibility = View.GONE
 
                 if (score == null) {
                     scoreText.text = getString(R.string.freshness_score_placeholder)
-                    buttonUseScore.isEnabled = false
+                    buttonUseScore.visibility = View.GONE
                     val reason = regressor?.lastInferenceError
                     statusText.text = if (reason.isNullOrBlank()) {
                         getString(R.string.freshness_failed)
                     } else {
                         getString(R.string.freshness_failed_reason_format, reason)
                     }
-                    updateActionButtonsVisibility(false)
                     return@runOnUiThread
                 }
 
                 pendingScore = score
-                scoreText.text = getString(R.string.freshness_score_value_format, score)
-                statusText.text = getString(
-                    R.string.freshness_score_status_format,
-                    regressor?.interpretScore(score).orEmpty()
-                )
-                buttonUseScore.isEnabled = true
-                updateActionButtonsVisibility(true)
+                if (score < -0.1f) {
+                    scoreText.text = getString(R.string.freshness_score_placeholder)
+                    statusText.text = regressor?.interpretScore(score).orEmpty()
+                    scoreGradient.visibility = View.GONE
+                    scoreIndicator.visibility = View.GONE
+                    buttonUseScore.visibility = View.GONE
+                } else {
+                    // Rescale -0.1 to 1.0 as 0.0 to 1.0
+                    val rescaled = ((score + 0.1f) / 1.1f).coerceIn(0f, 1f)
+                    scoreText.text = getString(R.string.freshness_score_value_format, rescaled)
+                    statusText.text = getString(
+                        R.string.freshness_score_status_format,
+                        regressor?.interpretScore(score).orEmpty()
+                    )
+                    scoreGradient.visibility = View.VISIBLE
+                    scoreIndicator.visibility = View.VISIBLE
+                    updateIndicatorPosition(rescaled)
+                    
+                    if (isQuickEstimateMode) {
+                        buttonUseScore.text = "DONE"
+                        buttonUseScore.setOnClickListener {
+                            resetToCaptureState()
+                        }
+                    }
+                    buttonUseScore.visibility = View.VISIBLE
+                }
             }
         }.start()
+    }
+
+    private fun stopCamera() {
+        cameraProvider?.unbindAll()
+        imageCapture = null
+    }
+
+    private fun updateIndicatorPosition(rescaledScore: Float) {
+        scoreIndicator.post {
+            val totalWidth = scoreGradient.width
+            val indicatorWidth = scoreIndicator.width
+            val translationX = (rescaledScore * totalWidth) - (indicatorWidth / 2f)
+            scoreIndicator.translationX = translationX.coerceIn(0f, (totalWidth - indicatorWidth).toFloat())
+        }
+    }
+
+    private fun resetToCaptureState() {
+        pendingImageUri = null
+        pendingScore = null
+        capturedImageView.visibility = View.GONE
+        capturedImageView.setImageDrawable(null)
+        scoreText.text = getString(R.string.freshness_score_placeholder)
+        statusText.text = getString(R.string.freshness_scan_instruction)
+        scoreGradient.visibility = View.GONE
+        scoreIndicator.visibility = View.GONE
+        updateActionButtonsVisibility(false)
+        buttonShutter.isEnabled = true
+        buttonAnalyze.visibility = View.VISIBLE
+        ensureCameraReady()
     }
 
     private fun launchSquareCrop(sourceUri: Uri) {

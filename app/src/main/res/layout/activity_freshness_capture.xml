@@ -30,12 +30,37 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/camera_module_section" />
 
+    <View
+        android:id="@+id/view_score_gradient"
+        android:layout_width="0dp"
+        android:layout_height="8dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="32dp"
+        android:background="@drawable/gradient_red_green"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/text_freshness_score" />
+
+    <ImageView
+        android:id="@+id/image_score_indicator"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:src="@drawable/bg_circle_dark"
+        android:visibility="gone"
+        android:contentDescription="@string/freshness_score_indicator"
+        app:layout_constraintBottom_toBottomOf="@id/view_score_gradient"
+        app:layout_constraintStart_toStartOf="@id/view_score_gradient"
+        app:layout_constraintTop_toTopOf="@id/view_score_gradient"
+        app:tint="@color/accent_orange" />
+
     <TextView
         android:id="@+id/text_freshness_status"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
         android:gravity="center"
         android:text="@string/freshness_scan_instruction"
@@ -43,7 +68,7 @@
         android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/text_freshness_score" />
+        app:layout_constraintTop_toBottomOf="@id/view_score_gradient" />
 
     <LinearLayout
         android:id="@+id/layout_freshness_actions"
@@ -52,33 +77,56 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
-        android:gravity="center"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_retry"
+                style="@style/SecondaryActionButton"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/retry"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_analyze"
+                style="@style/PrimaryActionButton"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="@string/analyze"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_cancel_freshness"
             style="@style/SecondaryActionButton"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
+            android:layout_marginTop="12dp"
             android:text="@string/cancel"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_use_freshness"
             style="@style/PrimaryActionButton"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:enabled="false"
+            android:layout_marginTop="12dp"
             android:text="@string/use_freshness_score"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:visibility="gone" />
 
     </LinearLayout>
 
@@ -92,4 +140,3 @@
         app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-

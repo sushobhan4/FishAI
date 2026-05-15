@@ -71,11 +71,11 @@ class AnalyzeActivity : AppCompatActivity() {
     private lateinit var buttonGallery: View
     private lateinit var buttonShutter: View
     private lateinit var buttonAnalyze: MaterialButton
-    private lateinit var buttonRetry: MaterialButton
+    private lateinit var buttonRetry: View
+    private lateinit var buttonRetryDetail: View
     private lateinit var captureControls: View
     private lateinit var analyzeControls: LinearLayout
     private lateinit var resultText: TextView
-    private lateinit var buttonForward: ImageButton
     private lateinit var fishDetailSection: View
     private lateinit var buttonEditCorrect: View
     private lateinit var buttonConfirmSpecies: View
@@ -84,7 +84,6 @@ class AnalyzeActivity : AppCompatActivity() {
     private lateinit var factsText: TextView
     private lateinit var confidenceText: TextView
     private lateinit var locationNameText: TextView
-    private lateinit var coordinatesText: TextView
     private lateinit var captureTimeText: TextView
     private lateinit var buttonEditLocation: ImageButton
     private lateinit var confidenceSection: View
@@ -115,6 +114,7 @@ class AnalyzeActivity : AppCompatActivity() {
     private var currentConfidencePercent: Float = 0f
     private var fishCatalogCache: List<AllFishEntity>? = null
     private var isReanalyzeCompactMode: Boolean = false
+    private var isQuickClassifyMode: Boolean = false
 
     private val cameraPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -135,7 +135,7 @@ class AnalyzeActivity : AppCompatActivity() {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
             } catch (_: SecurityException) {
-                // Some providers do not allow persistable grants; reading the URI can still work.
+                // Some providers do not allow persistable grants; reading can still work.
             }
 
             launchSquareCrop(uri)
@@ -194,11 +194,12 @@ class AnalyzeActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_analyze)
         isReanalyzeCompactMode = intent.getBooleanExtra(EXTRA_REANALYZE_COMPACT_MODE, false)
+        isQuickClassifyMode = intent.getBooleanExtra("extra_quick_classify_mode", false)
 
-        val rootView = findViewById<View>(android.R.id.content)
+        val rootView = findViewById<View>(R.id.analyze_root)
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, systemBars.top, 0, systemBars.bottom)
+            val insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(0, insetsToApply.top, 0, insetsToApply.bottom)
             insets
         }
         ViewCompat.requestApplyInsets(rootView)
@@ -209,10 +210,10 @@ class AnalyzeActivity : AppCompatActivity() {
         buttonShutter = findViewById(R.id.button_shutter)
         buttonAnalyze = findViewById(R.id.button_analyze_image)
         buttonRetry = findViewById(R.id.button_retry)
+        buttonRetryDetail = findViewById(R.id.button_retry_detail)
         captureControls = findViewById(R.id.capture_controls)
         analyzeControls = findViewById(R.id.analyze_controls)
         resultText = findViewById(R.id.analysis_result)
-        buttonForward = findViewById(R.id.button_forward)
         fishDetailSection = findViewById(R.id.fish_detail_section)
         buttonEditCorrect = findViewById(R.id.button_edit_correct)
         buttonConfirmSpecies = findViewById(R.id.button_confirm_species)
@@ -221,7 +222,6 @@ class AnalyzeActivity : AppCompatActivity() {
         factsText = findViewById(R.id.text_fish_facts)
         confidenceText = findViewById(R.id.text_ai_confidence)
         locationNameText = findViewById(R.id.text_location_name)
-        coordinatesText = findViewById(R.id.text_coordinates)
         captureTimeText = findViewById(R.id.text_capture_time)
         buttonEditLocation = findViewById(R.id.button_edit_location)
         confidenceSection = findViewById(R.id.section_ai_confidence)
@@ -251,9 +251,8 @@ class AnalyzeActivity : AppCompatActivity() {
             resetToCaptureState()
         }
 
-        buttonForward.setOnClickListener {
+        buttonRetryDetail.setOnClickListener {
             resetToCaptureState()
-            showToast(getString(R.string.ready_for_next_analysis))
         }
 
         buttonEditCorrect.setOnClickListener {
@@ -436,7 +435,7 @@ class AnalyzeActivity : AppCompatActivity() {
         selectedImageUri = uri
         selectedImageView.setImageURI(uri)
         resultText.text = ""
-        if (!isReanalyzeCompactMode) {
+        if (!isReanalyzeCompactMode && !isQuickClassifyMode) {
             primeCaptureMetadata()
         }
         updateUi(UiState.READY_TO_ANALYZE)
@@ -455,11 +454,19 @@ class AnalyzeActivity : AppCompatActivity() {
         selectedImageView.visibility = if (isCaptureState) View.GONE else View.VISIBLE
 
         captureControls.visibility = if (isCaptureState) View.VISIBLE else View.GONE
-        analyzeControls.visibility = if (isReadyToAnalyze || isAnalyzing) View.VISIBLE else View.GONE
+        analyzeControls.visibility = if (isReadyToAnalyze || isAnalyzing || isAnalyzed) View.VISIBLE else View.GONE
         fishDetailSection.visibility = if (isAnalyzed) View.VISIBLE else View.GONE
 
         resultText.visibility = if (isAnalyzing) View.VISIBLE else View.GONE
-        buttonForward.visibility = if (isAnalyzed) View.VISIBLE else View.GONE
+
+        // Show top retry only when NOT analyzed (e.g. before clicking Analyze)
+        buttonRetry.visibility = if (isReadyToAnalyze || isAnalyzing) View.VISIBLE else View.GONE
+        // Show detail retry ONLY when analyzed
+        buttonRetryDetail.visibility = if (isAnalyzed) View.VISIBLE else View.GONE
+
+        // Hide "Analyze" button once result is shown
+        buttonAnalyze.visibility = if (isAnalyzed) View.GONE else View.VISIBLE
+
         buttonAnalyze.isEnabled =
             !isAnalyzing && !isCapturing && !isModelInitializing && classifier != null && selectedImageUri != null
         buttonRetry.isEnabled = !isAnalyzing && !isCapturing
@@ -700,6 +707,12 @@ class AnalyzeActivity : AppCompatActivity() {
             return
         }
 
+        if (isQuickClassifyMode) {
+            resetToCaptureState()
+            showToast("Quick classify complete")
+            return
+        }
+
         val imageUri = selectedImageUri
         if (imageUri == null) {
             showToast(getString(R.string.select_image_first))
@@ -763,7 +776,9 @@ class AnalyzeActivity : AppCompatActivity() {
             ?: getString(R.string.fish_facts_placeholder)
         confidenceText.text = getString(R.string.ai_confidence_format, confidencePercent)
         updateSpeciesActionButtons(commonName)
-        bindCaptureMetadata()
+        if (!isQuickClassifyMode) {
+            bindCaptureMetadata()
+        }
     }
 
     private fun resetFishDetailPlaceholders() {
@@ -777,7 +792,9 @@ class AnalyzeActivity : AppCompatActivity() {
         captureLatitude = null
         captureLongitude = null
         isManualLocationOverride = false
-        bindCaptureMetadata()
+        if (!isQuickClassifyMode) {
+            bindCaptureMetadata()
+        }
     }
 
     private fun isNoFishSpecies(commonName: String?): Boolean {
@@ -796,6 +813,21 @@ class AnalyzeActivity : AppCompatActivity() {
     }
 
     private fun applyReanalyzeCompactModeUi() {
+        if (isQuickClassifyMode) {
+            confidenceSection.visibility = View.VISIBLE
+            scientificNameText.visibility = View.VISIBLE
+            factsLabel.visibility = View.VISIBLE
+            factsText.visibility = View.VISIBLE
+            geolocationSection.visibility = View.GONE
+            captureTimeSection.visibility = View.GONE
+            buttonEditCorrect.visibility = View.GONE
+            // Use basic approach to update button text if custom child isn't found
+            (buttonConfirmSpecies as? androidx.cardview.widget.CardView)?.let { card ->
+                (card.getChildAt(0) as? TextView)?.text = "DONE"
+            }
+            return
+        }
+
         if (!isReanalyzeCompactMode) return
 
         confidenceSection.visibility = View.GONE
@@ -833,10 +865,15 @@ class AnalyzeActivity : AppCompatActivity() {
         }
 
         locationNameText.text = capturePlaceName.ifBlank { getString(R.string.location_unavailable) }
-        coordinatesText.text = if (captureLatitude != null && captureLongitude != null) {
-            getString(R.string.coordinates_format, captureLatitude, captureLongitude)
-        } else {
-            getString(R.string.coordinates_placeholder)
+        
+        // Always try to show coordinates if they exist (added back as requested for fish detail section)
+        val coordinatesText = findViewById<TextView>(R.id.text_coordinates)
+        if (coordinatesText != null) {
+            coordinatesText.text = if (captureLatitude != null && captureLongitude != null) {
+                getString(R.string.coordinates_format, captureLatitude, captureLongitude)
+            } else {
+                getString(R.string.coordinates_placeholder)
+            }
         }
     }
 

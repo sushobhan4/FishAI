@@ -81,8 +81,8 @@ class DetailAnalyzeActivity : AppCompatActivity() {
 
         val rootView = findViewById<android.view.View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, systemBars.top, 0, systemBars.bottom)
+            val insetsToApply = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(0, insetsToApply.top, 0, insetsToApply.bottom)
             insets
         }
         ViewCompat.requestApplyInsets(rootView)
@@ -121,11 +121,11 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         val fishMetaText = findViewById<TextView>(R.id.text_detail_fish_id_confidence)
         val captureDateText = findViewById<TextView>(R.id.text_detail_capture_date)
         val locationNameText = findViewById<TextView>(R.id.text_detail_location_name)
-        val coordinatesText = findViewById<TextView>(R.id.text_detail_coordinates)
         val noteInput = findViewById<EditText>(R.id.edit_detail_note)
         val saveButton = findViewById<MaterialButton>(R.id.button_save_catch)
         val estimateFreshnessCard = findViewById<android.view.View>(R.id.card_estimate_freshness)
         val calculateWeightCard = findViewById<View>(R.id.card_add_more_pictures)
+        val deleteFreshnessButton = findViewById<View>(R.id.button_delete_freshness)
 
         val imageUriString = intent.getStringExtra(EXTRA_IMAGE_URI)
         val fishId = intent.getIntExtra(EXTRA_FISH_ID, -1)
@@ -158,7 +158,17 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         bindWeightState()
 
         estimateFreshnessCard.setOnClickListener {
-            freshnessCaptureLauncher.launch(Intent(this, FreshnessCaptureActivity::class.java))
+            val intent = Intent(this, FreshnessCaptureActivity::class.java).apply {
+                currentFreshnessScore?.let { putExtra(FreshnessCaptureActivity.EXTRA_FRESHNESS_SCORE, it) }
+                currentFreshnessImageUri?.let { putExtra(FreshnessCaptureActivity.EXTRA_FRESHNESS_IMAGE_URI, it) }
+            }
+            freshnessCaptureLauncher.launch(intent)
+        }
+
+        deleteFreshnessButton.setOnClickListener {
+            currentFreshnessScore = null
+            currentFreshnessImageUri = null
+            bindFreshnessState()
         }
 
         calculateWeightCard.setOnClickListener {
@@ -183,25 +193,16 @@ class DetailAnalyzeActivity : AppCompatActivity() {
             captureTimeText.ifBlank { getString(R.string.capture_time_placeholder) }
         }
 
-        captureDateText.text = getString(
-            R.string.detail_capture_time_format,
-            resolvedCaptureTime
-        )
+        captureDateText.text = resolvedCaptureTime
 
-        val resolvedLocationName = locationName.ifBlank {
-            locationText.ifBlank { getString(R.string.location_unavailable) }
+        val locationPlaceholder = getString(R.string.location_placeholder)
+        val resolvedLocationName = when {
+            locationName.isNotBlank() && locationName != locationPlaceholder -> locationName
+            locationText.isNotBlank() && locationText != locationPlaceholder -> locationText
+            else -> getString(R.string.location_unavailable)
         }
 
-        locationNameText.text = getString(
-            R.string.detail_location_format,
-            resolvedLocationName
-        )
-
-        coordinatesText.text = if (!latitude.isNaN() && !longitude.isNaN()) {
-            getString(R.string.detail_coordinates_format, latitude, longitude)
-        } else {
-            getString(R.string.detail_coordinates_placeholder)
-        }
+        locationNameText.text = resolvedLocationName
 
         saveButton.setOnClickListener {
             if (fishId < 0) {
@@ -268,13 +269,16 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         val freshnessScoreText = findViewById<TextView>(R.id.text_detail_freshness_score)
         val freshnessStatusText = findViewById<TextView>(R.id.text_detail_freshness_status)
         val freshnessImage = findViewById<ImageView>(R.id.image_detail_freshness)
+        val deleteFreshnessButton = findViewById<View>(R.id.button_delete_freshness)
         val score = currentFreshnessScore
         val freshnessImageUri = currentFreshnessImageUri
 
         if (freshnessImageUri.isNullOrBlank()) {
             freshnessImage.setImageDrawable(null)
+            deleteFreshnessButton.visibility = View.GONE
         } else {
             freshnessImage.setImageURI(Uri.parse(freshnessImageUri))
+            deleteFreshnessButton.visibility = View.VISIBLE
         }
 
         if (score == null) {

@@ -94,15 +94,17 @@
     <string name="freshness_level_low">Low Freshness</string>
     <string name="freshness_level_medium">Medium Freshness</string>
     <string name="freshness_level_high">High Freshness</string>
+    <string name="freshness_score_indicator">Score indicator</string>
     <string name="use_freshness_score">Use Score</string>
+    <string name="delete">Delete</string>
 
     <string name="verified_catch">VERIFIED CATCH</string>
     <string name="detail_fish_meta_placeholder">AI Confidence: —</string>
     <string name="detail_fish_meta_format">AI Confidence: %1$.1f%%</string>
-    <string name="detail_capture_date_placeholder">DATE CAPTURED\n—</string>
+    <string name="detail_capture_date_placeholder">—</string>
     <string name="detail_capture_date_format">DATE CAPTURED\n%1$s\n%2$s</string>
     <string name="detail_capture_time_format">DATE CAPTURED\n%1$s</string>
-    <string name="detail_location_placeholder">LOCATION\n—</string>
+    <string name="detail_location_placeholder">—</string>
     <string name="detail_location_format">LOCATION\n%1$s</string>
     <string name="detail_coordinates_placeholder">COORDINATES\nLatitude: —, Longitude: —</string>
     <string name="detail_coordinates_format">COORDINATES\nLatitude: %1$.5f, Longitude: %2$.5f</string>
@@ -197,8 +199,12 @@
     <string name="previous_catch_subtext">REVIEW YOUR EXPEDITION LOGBOOK</string>
     <string name="previous_catch_heading">PREVIOUS CATCH</string>
     <string name="previous_catch_tag">LOGS</string>
-    <string name="analyze_subtext">INSTANT SPECIES IDENTIFICATION VIA NEURAL NETWORK</string>
-    <string name="analyze_heading">ANALYZE</string>
+    <string name="analyze_subtext">IDENTIFY AND SAVE YOUR CATCH WITH DETAILED METRICS</string>
+    <string name="analyze_heading">CATCH A LOG</string>
+    <string name="species_classify_heading">Species Classify</string>
+    <string name="species_classify_subtext">Quick ID without saving</string>
+    <string name="freshness_estimate_heading">Freshness Estimate</string>
+    <string name="freshness_estimate_subtext">Quick freshness check</string>
     <string name="recommendation_section_title">RECOMMENDED HOTSPOTS</string>
     <string name="recommendation_nearest_high_yield">Nearest High-Yield Hotspot</string>
     <string name="recommendation_best_high_yield">Best High-Yield Hotspot</string>

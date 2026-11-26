@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="292dp"
+    android:layout_width="284dp"
     android:layout_height="wrap_content"
     android:layout_marginEnd="12dp"
     app:cardBackgroundColor="@color/card_default_background"
-    app:cardCornerRadius="22dp"
-    app:cardElevation="5dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
     app:strokeColor="@color/card_stroke"
     app:strokeWidth="1dp">
 
@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/text_recommendation_title"
@@ -44,11 +44,15 @@
             android:id="@+id/button_recommendation_navigate"
             style="@style/PrimaryActionButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="@string/navigate" />
+            android:layout_height="44dp"
+            android:layout_marginTop="12dp"
+            android:text="@string/navigate"
+            app:icon="@drawable/ic_lucide_navigation"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconSize="16dp"
+            app:iconTint="@color/on_accent" />
 
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>
-

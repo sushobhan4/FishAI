@@ -3,37 +3,40 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?android:colorBackground"
     android:orientation="vertical"
     android:paddingTop="12dp"
-    android:paddingBottom="8dp"
-    android:background="?android:colorBackground">
+    android:paddingBottom="8dp">
 
     <!-- SEARCH BOX -->
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="3dp"
-        app:cardBackgroundColor="@color/card_default_background">
+        app:cardBackgroundColor="@color/card_default_background"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/card_stroke"
+        app:strokeWidth="1dp">
 
         <EditText
             android:id="@+id/edit_search_fish"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="48dp"
+            android:background="@android:color/transparent"
+            android:drawablePadding="10dp"
             android:hint="@string/search_fish_hint"
             android:imeOptions="actionDone"
             android:inputType="text"
             android:maxLines="1"
             android:paddingHorizontal="14dp"
-            android:textSize="15sp"
-            android:textStyle="bold"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
-            android:drawableStart="@android:drawable/ic_menu_search"
-            android:drawablePadding="8dp"
-            android:background="@android:color/transparent" />
-    </androidx.cardview.widget.CardView>
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_lucide_search"
+            app:drawableTint="@color/text_secondary" />
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- NO RESULTS TEXT -->
     <TextView
@@ -49,14 +52,16 @@
         android:visibility="gone" />
 
     <!-- LIST -->
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="320dp"
-        android:layout_marginTop="8dp"
         android:layout_marginHorizontal="12dp"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="3dp"
-        app:cardBackgroundColor="@color/card_default_background">
+        android:layout_marginTop="10dp"
+        app:cardBackgroundColor="@color/card_default_background"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/card_stroke"
+        app:strokeWidth="1dp">
 
         <ListView
             android:id="@+id/list_fish_names"
@@ -67,6 +72,6 @@
             android:dividerHeight="1dp"
             android:listSelector="@color/nav_item_active_background"
             android:padding="4dp" />
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

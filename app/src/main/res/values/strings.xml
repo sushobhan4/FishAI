@@ -216,4 +216,5 @@
     <string name="recommendation_subtitle_best">%1$s - %2$d catches recorded</string>
     <string name="recommendation_subtitle_best_now">%1$s - strongest match for this hour</string>
     <string name="recommendation_score_format">Yield score: %1$.2f</string>
+    <string name="open_menu">Open menu</string>
 </resources>

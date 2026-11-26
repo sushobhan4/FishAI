@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:text="@string/setup_title"
             android:textColor="@color/text_primary"
-            android:textSize="32sp"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
         <TextView
@@ -33,7 +33,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="28dp"
             android:background="@drawable/bg_card_modern_secondary"
             android:orientation="horizontal">
 
@@ -51,14 +51,14 @@
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/setup_profile_preview"
-                    android:layout_width="104dp"
-                    android:layout_height="104dp"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
                     android:contentDescription="@string/profile_picture"
                     android:scaleType="centerCrop"
                     android:src="@drawable/pfp"
                     app:shapeAppearanceOverlay="@style/CircleImageView"
                     app:strokeColor="@color/card_stroke"
-                    app:strokeWidth="2dp" />
+                    app:strokeWidth="1.5dp" />
 
                 <TextView
                     android:id="@+id/setup_pick_dp_button"
@@ -67,13 +67,17 @@
                     android:layout_marginTop="16dp"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:drawablePadding="6dp"
                     android:focusable="true"
+                    android:gravity="center_vertical"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="8dp"
                     android:text="@string/setup_pick_dp"
                     android:textColor="@color/accent_orange"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:drawableStartCompat="@drawable/ic_lucide_image"
+                    app:drawableTint="@color/accent_orange" />
             </LinearLayout>
         </LinearLayout>
 
@@ -81,7 +85,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:background="@drawable/bg_card_modern_secondary"
             android:orientation="horizontal">
 
@@ -108,10 +112,10 @@
                     android:id="@+id/setup_name_input"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
+                    android:autofillHints="username"
                     android:background="@null"
                     android:hint="@string/username_hint"
-                    android:autofillHints="username"
                     android:importantForAutofill="yes"
                     android:inputType="textPersonName"
                     android:maxLines="1"
@@ -122,24 +126,24 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Spacer to push button to the bottom if the screen is tall -->
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
 
         <!-- Continue Button -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:id="@+id/setup_continue_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="28dp"
             android:layout_marginBottom="16dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/accent_orange"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="5dp">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -149,9 +153,9 @@
                 android:text="@string/setup_continue"
                 android:textAllCaps="true"
                 android:textColor="@color/on_accent"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
 </ScrollView>

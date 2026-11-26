@@ -313,11 +313,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         val imageRes = when (hour) {
-            in 4..11 -> R.drawable.morning
-            in 12..15 -> R.drawable.noon
-            in 16..17 -> R.drawable.sunset
-            in 18..20 -> R.drawable.evening
-            else -> R.drawable.midnight
+            in 4..11 -> R.drawable.ic_lucide_sunrise
+            in 12..15 -> R.drawable.ic_lucide_sun
+            in 16..17 -> R.drawable.ic_lucide_sunset
+            in 18..20 -> R.drawable.ic_lucide_cloud_moon
+            else -> R.drawable.ic_lucide_moon_star
         }
 
         greetText.text = greeting
@@ -346,6 +346,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindDrawerActions() {
+        findViewById<View>(R.id.button_open_drawer)?.setOnClickListener {
+            drawerLayout.openDrawer(GravityCompat.START)
+        }
         findViewById<MaterialButton>(R.id.option_edit_profile).setOnClickListener {
             drawerLayout.closeDrawer(GravityCompat.START)
             showEditProfileDialog()

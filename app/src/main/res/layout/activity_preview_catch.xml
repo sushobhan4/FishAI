@@ -20,8 +20,9 @@
                 android:id="@+id/image_edit_catch"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:contentDescription="@string/previous_catch_image"
                 android:scaleType="centerCrop"
-                android:src="@color/beige_on_dark" />
+                android:src="@color/card_secondary_background" />
 
             <!-- Edit Mode Target overlay -->
             <TextView
@@ -30,11 +31,11 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="16dp"
-                android:background="#80000000"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
+                android:background="@drawable/bg_square_navy_rounded"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
                 android:text="PREVIEW MODE"
-                android:textColor="@color/accent_orange"
+                android:textColor="@color/on_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </FrameLayout>
@@ -47,9 +48,6 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- ================= GROUP 1 ================= -->
-            <!-- AI Confidence, Fish Name, Scientific Name -->
-
             <!-- AI Confidence Badge -->
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -57,21 +55,22 @@
                 android:background="@drawable/bg_square_navy_rounded"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp">
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp">
 
                 <ImageView
                     android:layout_width="12dp"
                     android:layout_height="12dp"
-                    android:src="@android:drawable/ic_menu_manage"
-                    app:tint="@color/text_primary" />
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_lucide_sparkles"
+                    app:tint="@color/on_accent" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
+                    android:layout_marginStart="5dp"
                     android:text="AI CONFIDENCE "
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
@@ -82,7 +81,7 @@
                     android:background="@null"
                     android:hint="98.4"
                     android:inputType="numberDecimal"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textColorHint="@color/text_label"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -91,7 +90,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="%"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -100,30 +99,30 @@
                 android:id="@+id/input_edit_fish_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:background="@null"
                 android:hint="FISH NAME"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_label"
-                android:textSize="28sp"
+                android:textSize="26sp"
                 android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/text_edit_scientific_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:background="@null"
                 android:hint="Scientific Name"
                 android:textColor="@color/text_secondary"
                 android:textColorHint="@color/text_label"
                 android:textSize="14sp" />
 
-
-            <!-- ================= GRID ROWS ================= -->
+            <!-- GRID ROWS -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
                 android:orientation="vertical">
 
                 <!-- ROW 1 -->
@@ -133,11 +132,11 @@
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <!-- GROUP 2: Weight & Length Box -->
+                    <!-- Weight & Length Box -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_accent_panel_right_rounded"
                         android:orientation="horizontal">
@@ -158,27 +157,28 @@
                                 android:layout_height="wrap_content"
                                 android:text="WEIGHT &amp; LENGTH"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="9sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold" />
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="6dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
                                 <ImageView
                                     android:layout_width="14dp"
                                     android:layout_height="14dp"
-                                    android:src="@android:drawable/ic_menu_sort_by_size"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_lucide_scale"
                                     app:tint="@color/text_primary" />
 
                                 <EditText
                                     android:id="@+id/input_edit_weight"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="4dp"
+                                    android:layout_marginStart="5dp"
                                     android:background="@null"
                                     android:hint="0.0"
                                     android:inputType="numberDecimal"
@@ -191,7 +191,7 @@
                                     android:id="@+id/input_edit_weight_unit"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="2dp"
+                                    android:layout_marginStart="3dp"
                                     android:text="LBS"
                                     android:textColor="@color/text_primary"
                                     android:textSize="10sp"
@@ -201,6 +201,7 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
@@ -208,31 +209,31 @@
                                     android:id="@+id/input_edit_length"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="18dp"
+                                    android:layout_marginStart="19dp"
                                     android:background="@null"
                                     android:hint="0.0"
                                     android:inputType="numberDecimal"
-                                    android:textColor="@color/text_label"
+                                    android:textColor="@color/text_secondary"
                                     android:textColorHint="@color/text_label"
-                                    android:textSize="11sp" />
+                                    android:textSize="12sp" />
 
                                 <TextView
                                     android:id="@+id/input_edit_length_unit"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="2dp"
+                                    android:layout_marginStart="3dp"
                                     android:text="IN"
-                                    android:textColor="@color/text_label"
-                                    android:textSize="9sp" />
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="10sp" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- GROUP 4: Capture Date Box -->
+                    <!-- Capture Date Box -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_accent_panel_right_rounded"
                         android:orientation="horizontal">
@@ -253,32 +254,33 @@
                                 android:layout_height="wrap_content"
                                 android:text="CAPTURE INFO"
                                 android:textColor="@color/text_secondary"
-                                android:textSize="9sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold" />
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="6dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
                                 <ImageView
                                     android:layout_width="14dp"
                                     android:layout_height="14dp"
-                                    android:src="@android:drawable/ic_menu_recent_history"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_lucide_clock"
                                     app:tint="@color/text_primary" />
 
                                 <EditText
                                     android:id="@+id/input_edit_capture_time"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="4dp"
+                                    android:layout_marginStart="5dp"
                                     android:background="@null"
                                     android:hint="Select Date/Time"
                                     android:textColor="@color/text_primary"
                                     android:textColorHint="@color/text_label"
-                                    android:textSize="14sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
@@ -289,15 +291,15 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:baselineAligned="false"
                     android:orientation="horizontal">
 
-                    <!-- GROUP 5: Location Box -->
+                    <!-- Location Box -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_accent_panel_right_rounded"
                         android:orientation="horizontal">
@@ -318,38 +320,40 @@
                                 android:layout_height="wrap_content"
                                 android:text="LOCATION DATA"
                                 android:textColor="@color/accent_orange"
-                                android:textSize="9sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold" />
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="6dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
                                 <ImageView
                                     android:layout_width="14dp"
                                     android:layout_height="14dp"
-                                    android:src="@android:drawable/ic_menu_mylocation"
-                                    app:tint="@color/text_primary" />
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_lucide_map_pin"
+                                    app:tint="@color/accent_orange" />
 
                                 <EditText
                                     android:id="@+id/input_edit_location"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="4dp"
+                                    android:layout_marginStart="5dp"
                                     android:background="@null"
                                     android:hint="Enter Name"
                                     android:textColor="@color/text_primary"
                                     android:textColorHint="@color/text_label"
-                                    android:textSize="14sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
@@ -357,7 +361,7 @@
                                     android:id="@+id/input_edit_latitude"
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="18dp"
+                                    android:layout_marginStart="19dp"
                                     android:layout_weight="1"
                                     android:background="@null"
                                     android:hint="Lat"
@@ -382,11 +386,11 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- GROUP 3: Freshness Box -->
+                    <!-- Freshness Box -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_accent_panel_right_rounded"
                         android:orientation="horizontal">
@@ -407,27 +411,28 @@
                                 android:layout_height="wrap_content"
                                 android:text="FRESHNESS"
                                 android:textColor="@color/accent_orange"
-                                android:textSize="9sp"
+                                android:textSize="10sp"
                                 android:textStyle="bold" />
 
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="6dp"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
 
                                 <ImageView
                                     android:layout_width="14dp"
                                     android:layout_height="14dp"
-                                    android:src="@android:drawable/ic_menu_info_details"
-                                    app:tint="@color/text_primary" />
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_lucide_scan_eye"
+                                    app:tint="@color/accent_orange" />
 
                                 <EditText
                                     android:id="@+id/input_edit_freshness_score"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginStart="4dp"
+                                    android:layout_marginStart="5dp"
                                     android:background="@null"
                                     android:hint="0.0"
                                     android:inputType="numberDecimal"
@@ -441,9 +446,9 @@
                                 android:id="@+id/image_edit_freshness"
                                 android:layout_width="match_parent"
                                 android:layout_height="72dp"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:scaleType="centerCrop"
-                                android:src="@color/beige_on_dark"
+                                android:src="@color/card_secondary_background"
                                 app:shapeAppearanceOverlay="@style/RoundedImageView" />
                         </LinearLayout>
                     </LinearLayout>
@@ -451,12 +456,11 @@
 
             </LinearLayout>
 
-            <!-- ================= GROUP 6 ================= -->
             <!-- Notes Box -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_accent_panel_right_rounded"
                 android:orientation="horizontal">
 
@@ -476,21 +480,21 @@
                         android:layout_height="wrap_content"
                         android:text="NOTES"
                         android:textColor="@color/text_secondary"
-                        android:textSize="9sp"
+                        android:textSize="10sp"
                         android:textStyle="bold" />
 
                     <EditText
                         android:id="@+id/input_edit_note"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="6dp"
                         android:background="@null"
                         android:gravity="top|start"
                         android:hint="Add catch details here..."
                         android:minLines="3"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_label"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
 

@@ -1,135 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Place this at the bottom of your main layout (e.g., alignParentBottom="true" or constrain to bottom) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/nav_bar_background"
-    android:elevation="16dp"
-    android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingVertical="8dp"
-    android:weightSum="4">
+    android:elevation="2dp"
+    android:orientation="vertical">
 
-    <!-- Item 1: Analyze (Active State) -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/card_stroke" />
+
     <LinearLayout
-        android:id="@+id/nav_analyze"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="4dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingVertical="10dp"
-        android:clickable="true"
-        android:focusable="true">
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp"
+        android:weightSum="4">
 
-        <ImageView
-            android:id="@+id/icon_analyze"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/camera"
-            app:tint="@color/nav_item_active_icon_text" />
-
-        <TextView
-            android:id="@+id/text_analyze"
-            android:layout_width="wrap_content"
+        <!-- Item 1: Analyze -->
+        <LinearLayout
+            android:id="@+id/nav_analyze"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="ANALYZE"
-            android:textColor="@color/nav_item_active_icon_text"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
 
-    <!-- Item 2: History (Inactive State) -->
-    <LinearLayout
-        android:id="@+id/nav_history"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingVertical="10dp"
-        android:clickable="true"
-        android:focusable="true">
+            <ImageView
+                android:id="@+id/icon_analyze"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lucide_camera"
+                app:tint="@color/nav_item_active_icon_text" />
 
-        <ImageView
-            android:id="@+id/icon_history"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/history"
-            app:tint="@color/nav_item_inactive_icon_text" />
+            <TextView
+                android:id="@+id/text_analyze"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:letterSpacing="0.03"
+                android:text="ANALYZE"
+                android:textColor="@color/nav_item_active_icon_text"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/text_history"
-            android:layout_width="wrap_content"
+        <!-- Item 2: History -->
+        <LinearLayout
+            android:id="@+id/nav_history"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="HISTORY"
-            android:textColor="@color/nav_item_inactive_icon_text"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
 
-    <!-- Item 3: Ask AI (Inactive State) -->
-    <LinearLayout
-        android:id="@+id/nav_ask_ai"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingVertical="10dp"
-        android:clickable="true"
-        android:focusable="true">
+            <ImageView
+                android:id="@+id/icon_history"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lucide_history"
+                app:tint="@color/nav_item_inactive_icon_text" />
 
-        <ImageView
-            android:id="@+id/icon_ask_ai"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ai"
-            app:tint="@color/nav_item_inactive_icon_text" />
+            <TextView
+                android:id="@+id/text_history"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:letterSpacing="0.03"
+                android:text="HISTORY"
+                android:textColor="@color/nav_item_inactive_icon_text"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/text_ask_ai"
-            android:layout_width="wrap_content"
+        <!-- Item 3: Ask AI -->
+        <LinearLayout
+            android:id="@+id/nav_ask_ai"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="ASK AI"
-            android:textColor="@color/nav_item_inactive_icon_text"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
 
-    <!-- Item 4: Map (Inactive State) -->
-    <LinearLayout
-        android:id="@+id/nav_map"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingVertical="10dp"
-        android:clickable="true"
-        android:focusable="true">
+            <ImageView
+                android:id="@+id/icon_ask_ai"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lucide_sparkles"
+                app:tint="@color/nav_item_inactive_icon_text" />
 
-        <ImageView
-            android:id="@+id/icon_map"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/map"
-            app:tint="@color/nav_item_inactive_icon_text" />
+            <TextView
+                android:id="@+id/text_ask_ai"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:letterSpacing="0.03"
+                android:text="ASK AI"
+                android:textColor="@color/nav_item_inactive_icon_text"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/text_map"
-            android:layout_width="wrap_content"
+        <!-- Item 4: Map -->
+        <LinearLayout
+            android:id="@+id/nav_map"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="MAP"
-            android:textColor="@color/nav_item_inactive_icon_text"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:layout_marginHorizontal="4dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
 
+            <ImageView
+                android:id="@+id/icon_map"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lucide_map"
+                app:tint="@color/nav_item_inactive_icon_text" />
+
+            <TextView
+                android:id="@+id/text_map"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:letterSpacing="0.03"
+                android:text="MAP"
+                android:textColor="@color/nav_item_inactive_icon_text"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

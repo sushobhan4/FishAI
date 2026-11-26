@@ -6,15 +6,16 @@
     android:paddingStart="16dp"
     android:paddingTop="6dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="4dp">
+    android:paddingBottom="6dp">
 
     <TextView
         android:id="@+id/text_recommendation_section_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:letterSpacing="0.06"
         android:text="@string/recommendation_section_title"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="16sp"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -27,4 +28,3 @@
         android:paddingEnd="8dp" />
 
 </LinearLayout>
-

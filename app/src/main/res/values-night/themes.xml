@@ -2,8 +2,10 @@
 <resources>
     <style name="Theme.FishAI" parent="Theme.MaterialComponents.NoActionBar">
         <item name="colorPrimary">@color/accent_orange</item>
+        <item name="colorPrimaryDark">@color/app_background</item>
         <item name="colorPrimaryVariant">@color/accent_orange_dark</item>
         <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="colorSecondary">@color/text_secondary</item>
         <item name="colorSecondaryVariant">@color/text_label</item>
         <item name="colorOnSecondary">@color/text_primary</item>

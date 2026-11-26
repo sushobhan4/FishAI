@@ -21,7 +21,7 @@
                 android:layout_height="match_parent"
                 android:contentDescription="@string/previous_catch_image"
                 android:scaleType="centerCrop"
-                android:src="@color/beige_on_dark" />
+                android:src="@color/card_secondary_background" />
 
             <TextView
                 android:id="@+id/text_edit_catch_mode"
@@ -29,11 +29,11 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="16dp"
-                android:background="#80000000"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
+                android:background="@drawable/bg_square_navy_rounded"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
                 android:text="@string/edit_catch_title"
-                android:textColor="@color/accent_orange"
+                android:textColor="@color/on_accent"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
                 android:layout_gravity="top|end"
                 android:layout_margin="16dp"
                 android:background="@drawable/bg_square_navy_rounded"
-                android:paddingHorizontal="10dp"
+                android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
                 android:text="@string/edit_catch_reanalyze_now"
                 android:textAllCaps="true"
@@ -66,14 +66,22 @@
                 android:background="@drawable/bg_square_navy_rounded"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp">
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp">
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_lucide_sparkles"
+                    app:tint="@color/on_accent" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
                     android:text="@string/edit_catch_ai_confidence"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
@@ -82,7 +90,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textSize="10sp"
                     android:textStyle="bold" />
 
@@ -90,7 +98,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="%"
-                    android:textColor="@color/text_primary"
+                    android:textColor="@color/on_accent"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -99,7 +107,7 @@
                 android:id="@+id/section_edit_species"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
@@ -115,7 +123,7 @@
                     android:hint="@string/edit_catch_fish_name"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_label"
-                    android:textSize="28sp"
+                    android:textSize="26sp"
                     android:textStyle="bold" />
 
                 <ImageButton
@@ -123,10 +131,11 @@
                     android:layout_width="40dp"
                     android:layout_height="40dp"
                     android:layout_marginStart="8dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_status_pill"
                     android:contentDescription="@string/edit_catch_fish_name"
-                    android:padding="8dp"
-                    android:src="@android:drawable/ic_menu_edit"
+                    android:padding="10dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_lucide_pencil"
                     app:tint="@color/accent_orange" />
             </LinearLayout>
 
@@ -141,14 +150,15 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="18dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:id="@+id/section_edit_weight_length"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
@@ -166,13 +176,28 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/edit_catch_weight_length_section"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_lucide_scale"
+                                app:tint="@color/text_secondary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/edit_catch_weight_length_section"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/input_edit_weight"
@@ -180,7 +205,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:textColor="@color/text_primary"
-                            android:textSize="16sp"
+                            android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -188,8 +213,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:textColor="@color/text_label"
-                            android:textSize="13sp" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -197,7 +222,7 @@
                     android:id="@+id/section_edit_capture_time"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
@@ -215,13 +240,28 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/edit_catch_date_time_section"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_lucide_clock"
+                                app:tint="@color/text_secondary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/edit_catch_date_time_section"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/input_edit_capture_time"
@@ -229,7 +269,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:textColor="@color/text_primary"
-                            android:textSize="14sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
@@ -238,14 +278,15 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:id="@+id/section_edit_location"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
@@ -263,13 +304,28 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/edit_catch_location_section"
-                            android:textColor="@color/accent_orange"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_lucide_map_pin"
+                                app:tint="@color/accent_orange" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/edit_catch_location_section"
+                                android:textColor="@color/accent_orange"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/input_edit_location"
@@ -277,7 +333,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:textColor="@color/text_primary"
-                            android:textSize="14sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
 
                         <LinearLayout
@@ -292,7 +348,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:textColor="@color/text_label"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/input_edit_longitude"
@@ -300,7 +356,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:textColor="@color/text_label"
-                                android:textSize="12sp" />
+                                android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -309,7 +365,7 @@
                     android:id="@+id/section_edit_freshness"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_accent_panel_right_rounded"
                     android:clickable="true"
@@ -327,13 +383,28 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <TextView
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/edit_catch_freshness_section"
-                            android:textColor="@color/accent_orange"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_lucide_scan_eye"
+                                app:tint="@color/accent_orange" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="5dp"
+                                android:text="@string/edit_catch_freshness_section"
+                                android:textColor="@color/accent_orange"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/input_edit_freshness_score"
@@ -341,7 +412,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:textColor="@color/text_primary"
-                            android:textSize="16sp"
+                            android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <com.google.android.material.imageview.ShapeableImageView
@@ -351,7 +422,7 @@
                             android:layout_marginTop="6dp"
                             android:contentDescription="@string/edit_catch_freshness_image"
                             android:scaleType="centerCrop"
-                            android:src="@color/beige_on_dark"
+                            android:src="@color/card_secondary_background"
                             app:shapeAppearanceOverlay="@style/RoundedImageView" />
 
                         <TextView
@@ -373,7 +444,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_accent_panel_right_rounded"
                 android:orientation="horizontal">
 
@@ -393,7 +464,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/detail_note_label"
                         android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
+                        android:textSize="10sp"
                         android:textStyle="bold" />
 
                     <EditText
@@ -408,7 +479,7 @@
                         android:minLines="3"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_label"
-                        android:textSize="12sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -418,7 +489,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="16dp"
-                android:text="@string/edit_catch_save" />
+                android:text="@string/edit_catch_save"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

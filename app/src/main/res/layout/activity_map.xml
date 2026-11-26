@@ -23,8 +23,8 @@
         android:layout_marginTop="12dp"
         android:layout_marginEnd="12dp"
         app:cardBackgroundColor="@color/input_background"
-        app:cardCornerRadius="26dp"
-        app:cardElevation="8dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="4dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -33,10 +33,18 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="54dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="6dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_lucide_search"
+                app:tint="@color/text_secondary" />
 
             <EditText
                 android:id="@+id/input_map_search"
@@ -59,10 +67,11 @@
                 android:id="@+id/button_search_map"
                 style="@style/PrimaryActionButton"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:minWidth="84dp"
+                android:layout_height="42dp"
+                android:minWidth="82dp"
                 android:text="@string/search"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                app:cornerRadius="18dp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -73,8 +82,8 @@
         android:layout_marginTop="8dp"
         android:visibility="gone"
         app:cardBackgroundColor="@color/card_default_background"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="8dp"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="4dp"
         app:layout_constraintEnd_toEndOf="@id/map_search_container"
         app:layout_constraintStart_toStartOf="@id/map_search_container"
         app:layout_constraintTop_toBottomOf="@id/map_search_container"
@@ -92,7 +101,7 @@
 
     <LinearLayout
         android:id="@+id/map_zoom_controls"
-        android:layout_width="56dp"
+        android:layout_width="52dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
@@ -104,34 +113,35 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_zoom_in"
             style="@style/MapRoundButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:contentDescription="@string/map_zoom_in"
-            android:text="+" />
+            app:icon="@drawable/ic_lucide_plus" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_zoom_out"
             style="@style/MapRoundButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:layout_marginTop="8dp"
             android:contentDescription="@string/map_zoom_out"
-            android:text="-" />
+            app:icon="@drawable/ic_lucide_minus" />
     </LinearLayout>
 
     <ImageButton
         android:id="@+id/button_locate_me"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
         android:background="@drawable/bg_circle_overlay"
         android:contentDescription="@string/map_locate_me"
+        android:elevation="2dp"
         android:padding="14dp"
-        android:scaleType="centerInside"
+        android:scaleType="fitCenter"
         app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
         app:layout_constraintEnd_toEndOf="parent"
-        app:srcCompat="@drawable/locate_me"
+        app:srcCompat="@drawable/ic_lucide_locate_fixed"
         app:tint="@color/map_control_icon" />
 
     <com.google.android.material.button.MaterialButton
@@ -148,7 +158,6 @@
         app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
         app:layout_constraintEnd_toStartOf="@id/button_locate_me"
         app:layout_constraintStart_toStartOf="parent" />
-
 
     <include
         android:id="@+id/bottom_navigation"

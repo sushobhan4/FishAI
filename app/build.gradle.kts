@@ -13,12 +13,12 @@ android {
         applicationId = "com.raptor.fishai"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "2.1"
         buildConfigField(
             "String",
             "OSM_USER_AGENT",
-            "\"FishAI/1.0 (Android; contact: support@fishai.app)\""
+            "\"FishAI/2.1 (Android; contact: support@fishai.app)\""
         )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

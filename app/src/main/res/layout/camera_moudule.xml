@@ -14,8 +14,8 @@
         android:layout_marginTop="12dp"
         android:clipToOutline="true"
         app:cardBackgroundColor="@color/card_default_background"
-        app:cardCornerRadius="26dp"
-        app:cardElevation="8dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
         app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -47,7 +47,7 @@
         android:id="@+id/capture_controls"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="18dp"
         android:layout_marginBottom="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -55,13 +55,13 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/button_shutter"
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/card_default_background"
-            app:cardCornerRadius="36dp"
-            app:cardElevation="8dp"
+            app:cardCornerRadius="34dp"
+            app:cardElevation="2dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -70,22 +70,22 @@
             app:strokeWidth="1dp">
 
             <View
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
                 android:layout_gravity="center"
                 android:background="@drawable/bg_circle_dark" />
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/button_gallery"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_marginEnd="40dp"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="36dp"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/card_default_background"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="6dp"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
             app:layout_constraintBottom_toBottomOf="@id/button_shutter"
             app:layout_constraintEnd_toStartOf="@id/button_shutter"
             app:layout_constraintTop_toTopOf="@id/button_shutter"
@@ -93,10 +93,11 @@
             app:strokeWidth="1dp">
 
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_gravity="center"
-                android:src="@drawable/gallery"
+                android:contentDescription="@string/gallery"
+                android:src="@drawable/ic_lucide_image"
                 app:tint="@color/text_primary" />
         </com.google.android.material.card.MaterialCardView>
 

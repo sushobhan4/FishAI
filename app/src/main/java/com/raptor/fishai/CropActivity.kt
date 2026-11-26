@@ -69,11 +69,11 @@ class CropActivity : AppCompatActivity() {
 
         val options = UCrop.Options().apply {
             setToolbarTitle(getString(R.string.crop_image))
-            setToolbarColor(ContextCompat.getColor(this@CropActivity, R.color.beige_primary))
-            setStatusBarColor(ContextCompat.getColor(this@CropActivity, R.color.beige_primary_dark))
-            setToolbarWidgetColor(ContextCompat.getColor(this@CropActivity, R.color.charcoal_text))
-            setActiveControlsWidgetColor(ContextCompat.getColor(this@CropActivity, R.color.charcoal_text))
-            setRootViewBackgroundColor(ContextCompat.getColor(this@CropActivity, R.color.beige_background))
+            setToolbarColor(ContextCompat.getColor(this@CropActivity, R.color.accent_orange))
+            setStatusBarColor(ContextCompat.getColor(this@CropActivity, R.color.accent_orange_dark))
+            setToolbarWidgetColor(ContextCompat.getColor(this@CropActivity, R.color.on_accent))
+            setActiveControlsWidgetColor(ContextCompat.getColor(this@CropActivity, R.color.accent_orange))
+            setRootViewBackgroundColor(ContextCompat.getColor(this@CropActivity, R.color.app_background))
         }
 
         val cropIntent = UCrop.of(sourceUri, destinationUri)

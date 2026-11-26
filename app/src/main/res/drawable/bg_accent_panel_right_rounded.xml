@@ -7,7 +7,7 @@
         android:color="@color/card_stroke" />
     <corners
         android:bottomLeftRadius="0dp"
-        android:bottomRightRadius="20dp"
+        android:bottomRightRadius="16dp"
         android:topLeftRadius="0dp"
-        android:topRightRadius="20dp" />
+        android:topRightRadius="16dp" />
 </shape>
